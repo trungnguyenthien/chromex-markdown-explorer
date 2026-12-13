@@ -1,4 +1,4 @@
-import html2canvas from 'html2canvas';
+import { toCanvas } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 
 export type PdfPaperFormat = 'a4' | 'a3' | 'a5' | 'letter' | 'legal';
@@ -28,16 +28,37 @@ export async function exportElementToPdf(
   fileName: string,
   options: PdfExportOptions
 ): Promise<void> {
+  if (document.fonts?.ready) {
+    await document.fonts.ready;
+  }
+
   const computedBg = getComputedStyle(element).backgroundColor || '#ffffff';
   const [r, g, b] = parseRgbColor(computedBg);
+  const captureWidth = Math.max(element.scrollWidth, element.offsetWidth);
+  const captureHeight = Math.max(element.scrollHeight, element.offsetHeight);
 
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true,
-    logging: false,
+  const captureOptions = {
+    pixelRatio: 2,
     backgroundColor: computedBg,
-    ignoreElements: (el) => el.classList.contains('chromex-code-copy'),
-  });
+    width: captureWidth,
+    height: captureHeight,
+    style: {
+      margin: '0',
+      boxShadow: 'none',
+      maxWidth: 'none',
+      width: `${captureWidth}px`,
+    },
+    filter: (node: HTMLElement) =>
+      !(node instanceof HTMLElement && node.classList.contains('chromex-code-copy')),
+  };
+
+  let canvas: HTMLCanvasElement;
+  try {
+    canvas = await toCanvas(element, captureOptions);
+  } catch {
+    // Fallback when cross-origin stylesheets prevent reading @font-face rules
+    canvas = await toCanvas(element, { ...captureOptions, skipFonts: true });
+  }
 
   const pdf = new jsPDF({
     unit: 'mm',
@@ -97,6 +118,23 @@ export async function exportElementToPdf(
   }
 
   pdf.save(sanitizePdfFileName(fileName));
+}
+
+export function printElementAsVectorPdf(options: PdfExportOptions): void {
+  const existingStyle = document.getElementById('chromex-dynamic-page-style');
+  existingStyle?.remove();
+
+  const styleEl = document.createElement('style');
+  styleEl.id = 'chromex-dynamic-page-style';
+  styleEl.textContent = `@page { size: ${options.format} ${options.orientation}; margin: ${options.marginMm}mm; }`;
+  document.head.appendChild(styleEl);
+
+  const cleanup = () => {
+    styleEl.remove();
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  window.print();
 }
 
 export function openPdfExportModal(params: {
@@ -196,6 +234,7 @@ export function openPdfExportModal(params: {
     </div>
     <div class="chromex-pdf-footer">
       <button type="button" id="chromex-pdf-cancel" class="chromex-pdf-btn">Hủy</button>
+      <button type="button" id="chromex-pdf-vector" class="chromex-pdf-btn" title="Dùng hộp thoại Save as PDF của Chrome để chữ sắc nét dạng vector">In PDF (Vector)</button>
       <button type="button" id="chromex-pdf-submit" class="chromex-pdf-btn primary">Tải PDF</button>
     </div>
   `;
@@ -214,9 +253,31 @@ export function openPdfExportModal(params: {
   const errorBox = dialog.querySelector<HTMLElement>('#chromex-pdf-error')!;
   const btnClose = dialog.querySelector<HTMLButtonElement>('.chromex-pdf-close')!;
   const btnCancel = dialog.querySelector<HTMLButtonElement>('#chromex-pdf-cancel')!;
+  const btnVector = dialog.querySelector<HTMLButtonElement>('#chromex-pdf-vector')!;
   const btnSubmit = dialog.querySelector<HTMLButtonElement>('#chromex-pdf-submit')!;
 
   let selectedOrientation: PdfOrientation = 'portrait';
+
+  const readValidatedOptions = (): PdfExportOptions | null => {
+    let marginMm = 10;
+    if (selMargin.value === 'custom') {
+      const parsed = Number(inputCustomMargin.value);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 50) {
+        errorBox.textContent = 'Kích thước lề tùy chỉnh phải nằm trong khoảng 0 đến 50 mm.';
+        errorBox.hidden = false;
+        return null;
+      }
+      marginMm = parsed;
+    } else {
+      marginMm = Number(selMargin.value);
+    }
+    errorBox.hidden = true;
+    return {
+      format: selFormat.value as PdfPaperFormat,
+      orientation: selectedOrientation,
+      marginMm,
+    };
+  };
 
   for (const btn of segButtons) {
     btn.addEventListener('click', () => {
@@ -258,6 +319,13 @@ export function openPdfExportModal(params: {
     if (e.target === backdrop && !btnSubmit.disabled) closeModal();
   });
 
+  btnVector.addEventListener('click', () => {
+    const opts = readValidatedOptions();
+    if (!opts) return;
+    closeModal();
+    printElementAsVectorPdf(opts);
+  });
+
   btnSubmit.addEventListener('click', async () => {
     const activeTarget = params.getTargetElement();
     if (!activeTarget) {
@@ -266,36 +334,23 @@ export function openPdfExportModal(params: {
       return;
     }
 
-    let marginMm = 10;
-    if (selMargin.value === 'custom') {
-      const parsed = Number(inputCustomMargin.value);
-      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 50) {
-        errorBox.textContent = 'Kích thước lề tùy chỉnh phải nằm trong khoảng 0 đến 50 mm.';
-        errorBox.hidden = false;
-        return;
-      }
-      marginMm = parsed;
-    } else {
-      marginMm = Number(selMargin.value);
-    }
+    const opts = readValidatedOptions();
+    if (!opts) return;
 
-    errorBox.hidden = true;
     btnSubmit.disabled = true;
+    btnVector.disabled = true;
     btnCancel.disabled = true;
     btnSubmit.textContent = 'Đang tạo PDF...';
 
     try {
-      await exportElementToPdf(activeTarget, params.getFileName(), {
-        format: selFormat.value as PdfPaperFormat,
-        orientation: selectedOrientation,
-        marginMm,
-      });
+      await exportElementToPdf(activeTarget, params.getFileName(), opts);
       closeModal();
     } catch (err) {
       errorBox.textContent =
         err instanceof Error ? `Lỗi tạo PDF: ${err.message}` : 'Không thể tạo file PDF.';
       errorBox.hidden = false;
       btnSubmit.disabled = false;
+      btnVector.disabled = false;
       btnCancel.disabled = false;
       btnSubmit.textContent = 'Tải PDF';
     }

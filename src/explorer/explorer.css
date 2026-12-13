@@ -569,6 +569,7 @@ body.sidepanel-mode .sidebar-left {
     height: auto !important;
     overflow: visible !important;
     padding: 0 !important;
-    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

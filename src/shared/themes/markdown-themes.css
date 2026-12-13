@@ -363,9 +363,8 @@
   .chromex-pdf-backdrop { display: none !important; }
   .chromex-md-body {
     max-width: 100% !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 
