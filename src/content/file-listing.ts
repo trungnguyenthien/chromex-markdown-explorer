@@ -114,7 +114,7 @@ export function enhanceFileListing(
   const subtitle = document.createElement('div');
   subtitle.className = 'chromex-listing-sub';
   subtitle.textContent =
-    'ChromeX Markdown Explorer — Luôn hiển thị mọi thư mục con để truy cập các tầng sâu hơn';
+    'ChromeX Markdown Explorer — Always displays all subdirectories for deeper navigation';
 
   titleWrap.append(title, subtitle);
 
@@ -147,7 +147,7 @@ export function enhanceFileListing(
   const searchInput = document.createElement('input');
   searchInput.type = 'search';
   searchInput.className = 'chromex-listing-search';
-  searchInput.placeholder = 'Lọc tên thư mục hoặc file...';
+  searchInput.placeholder = 'Filter folders or files...';
 
   const chkLabel = document.createElement('label');
   chkLabel.className = 'chromex-listing-toggle';
@@ -185,7 +185,7 @@ export function enhanceFileListing(
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'chromex-listing-empty';
-      empty.textContent = 'Không có thư mục con hoặc file khớp điều kiện hiển thị.';
+      empty.textContent = 'No folders or files match the current filter.';
       listEl.appendChild(empty);
       return;
     }

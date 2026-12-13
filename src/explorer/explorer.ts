@@ -282,7 +282,7 @@ async function pickAndOpenFolder(): Promise<void> {
   }).showDirectoryPicker;
 
   if (typeof picker !== 'function') {
-    alert('Trình duyệt hiện tại không hỗ trợ File System Access API (showDirectoryPicker).');
+    alert('Your browser does not support the File System Access API (showDirectoryPicker).');
     return;
   }
 
@@ -447,7 +447,7 @@ async function restoreLastSession(): Promise<void> {
   resumeBtn.type = 'button';
   resumeBtn.className = 'btn';
   resumeBtn.style.marginLeft = '8px';
-  resumeBtn.textContent = `Tiếp tục phiên trước: ${lastHandle.name}`;
+  resumeBtn.textContent = `Resume previous session: ${lastHandle.name}`;
   resumeBtn.addEventListener('click', async () => {
     const granted = await ensureDirectoryPermission(lastHandle);
     if (!granted) return;
@@ -502,7 +502,7 @@ async function syncRootBookmarkButton(): Promise<void> {
     btnBookmarkFolder.disabled = true;
     btnBookmarkFolder.classList.remove('bookmarked');
     btnBookmarkFolder.textContent = '☆';
-    btnBookmarkFolder.title = 'Bookmark thư mục hiện tại';
+    btnBookmarkFolder.title = 'Bookmark current folder';
     return;
   }
 
@@ -512,8 +512,8 @@ async function syncRootBookmarkButton(): Promise<void> {
   btnBookmarkFolder.classList.toggle('bookmarked', isBookmarked);
   btnBookmarkFolder.textContent = isBookmarked ? '★' : '☆';
   btnBookmarkFolder.title = isBookmarked
-    ? 'Bỏ bookmark thư mục hiện tại'
-    : 'Bookmark thư mục hiện tại';
+    ? 'Remove bookmark for current folder'
+    : 'Bookmark current folder';
 }
 
 async function syncHandleStarButton(
@@ -533,7 +533,7 @@ async function syncHandleStarButton(
   }
   btn.classList.toggle('bookmarked', isBookmarked);
   btn.textContent = isBookmarked ? '★' : '☆';
-  btn.title = isBookmarked ? 'Bỏ bookmark thư mục này' : 'Bookmark thư mục này';
+  btn.title = isBookmarked ? 'Remove bookmark for this folder' : 'Bookmark this folder';
 }
 
 async function renderBookmarkedFolders(): Promise<void> {
@@ -547,7 +547,7 @@ async function renderBookmarkedFolders(): Promise<void> {
   if (state.bookmarks.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'tree-empty-hint';
-    empty.textContent = 'Chưa có thư mục bookmark';
+    empty.textContent = 'No bookmarked folders yet';
     bookmarksListEl.appendChild(empty);
     return;
   }
@@ -566,7 +566,7 @@ async function renderBookmarkedFolders(): Promise<void> {
     del.type = 'button';
     del.className = 'recent-remove';
     del.textContent = '✕';
-    del.title = 'Xóa bookmark';
+    del.title = 'Remove bookmark';
     del.addEventListener('click', async (e) => {
       e.stopPropagation();
       await removeBookmarkedFolder(item.id);
@@ -601,7 +601,7 @@ async function renderRecentFolders(): Promise<void> {
   if (items.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'tree-empty-hint';
-    empty.textContent = 'Chưa có thư mục gần đây';
+    empty.textContent = 'No recent folders yet';
     recentListEl.appendChild(empty);
     return;
   }
@@ -634,7 +634,7 @@ async function renderRecentFolders(): Promise<void> {
     del.type = 'button';
     del.className = 'recent-remove';
     del.textContent = '✕';
-    del.title = 'Xóa khỏi danh sách gần đây';
+    del.title = 'Remove from recent folders';
     del.addEventListener('click', async (e) => {
       e.stopPropagation();
       await removeRecentFolder(item.id);
@@ -652,7 +652,7 @@ function renderTree(): void {
   if (!state.rootHandle) {
     const hint = document.createElement('div');
     hint.className = 'tree-empty-hint';
-    hint.textContent = 'Chọn "Open Folder" để duyệt cây thư mục.';
+    hint.textContent = 'Click "Open Folder" to browse a directory tree.';
     treeContainerEl.appendChild(hint);
     return;
   }
@@ -662,8 +662,8 @@ function renderTree(): void {
     const hint = document.createElement('div');
     hint.className = 'tree-empty-hint';
     hint.textContent = state.searchQuery
-      ? 'Không tìm thấy file hoặc thư mục khớp bộ lọc.'
-      : 'Thư mục trống.';
+      ? 'No files or folders match your search.'
+      : 'Empty folder.';
     treeContainerEl.appendChild(hint);
     return;
   }
@@ -752,8 +752,8 @@ function renderTreeNodes(nodes: TreeNode[], depth: number): void {
         emptyHint.className = 'tree-empty-hint';
         emptyHint.style.paddingLeft = `${26 + (depth + 1) * 14}px`;
         emptyHint.textContent = state.settings.explorer.showNonMarkdownFiles
-          ? 'Thư mục trống'
-          : 'Không có file Markdown (có thể bật Show non-markdown files)';
+          ? 'Empty folder'
+          : 'No Markdown files (enable "Show non-markdown files" to view other files)';
         treeContainerEl.appendChild(emptyHint);
       } else {
         renderTreeNodes(node.children, depth + 1);
@@ -831,7 +831,7 @@ async function openMarkdownByRelativePath(relativePath: string, hash: string): P
   const normalized = normalizeRelativePath('', relativePath);
   const handle = await resolveFileHandleByPath(state.rootHandle, normalized);
   if (!handle) {
-    alert(`Không tìm thấy file: ${normalized}`);
+    alert(`File not found: ${normalized}`);
     return;
   }
   await expandTreeToPath(normalized);
@@ -918,7 +918,7 @@ async function renderCurrentDocument(restoreScrollTop?: number): Promise<void> {
 function renderBreadcrumb(): void {
   breadcrumbEl.innerHTML = '';
   if (!state.rootHandle) {
-    breadcrumbEl.textContent = 'Chưa chọn thư mục';
+    breadcrumbEl.textContent = 'No folder selected';
     return;
   }
 
@@ -957,7 +957,7 @@ function renderToc(items: TocItem[]): void {
   if (items.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'tree-empty-hint';
-    empty.textContent = 'Chưa có mục lục';
+    empty.textContent = 'No headings found';
     tocListEl.appendChild(empty);
     return;
   }

@@ -146,7 +146,7 @@ export function openPdfExportModal(params: {
 
   const target = params.getTargetElement();
   if (!target) {
-    alert('Chưa có nội dung Markdown nào đang mở để xuất PDF.');
+    alert('No Markdown content is currently open to export as PDF.');
     return;
   }
 
@@ -171,14 +171,14 @@ export function openPdfExportModal(params: {
   dialog.innerHTML = `
     <div class="chromex-pdf-header">
       <div>
-        <h3 id="chromex-pdf-title">Xuất file PDF</h3>
+        <h3 id="chromex-pdf-title">Export PDF</h3>
         <div class="chromex-pdf-subtitle"></div>
       </div>
-      <button type="button" class="chromex-pdf-close" aria-label="Đóng">✕</button>
+      <button type="button" class="chromex-pdf-close" aria-label="Close">✕</button>
     </div>
     <div class="chromex-pdf-body">
       <label class="chromex-pdf-field">
-        <span class="chromex-pdf-label">Khổ giấy</span>
+        <span class="chromex-pdf-label">Paper Size</span>
         <div class="chromex-select-wrap">
           <select id="chromex-pdf-format">
             <option value="a4" selected>A4 (210 × 297 mm)</option>
@@ -192,29 +192,29 @@ export function openPdfExportModal(params: {
       </label>
 
       <div class="chromex-pdf-field">
-        <span class="chromex-pdf-label">Hướng giấy</span>
-        <div class="chromex-segmented" role="group" aria-label="Hướng giấy">
+        <span class="chromex-pdf-label">Orientation</span>
+        <div class="chromex-segmented" role="group" aria-label="Orientation">
           <button type="button" class="chromex-seg-btn active" data-orientation="portrait">
-            Dọc (Portrait)
+            Portrait
           </button>
           <button type="button" class="chromex-seg-btn" data-orientation="landscape">
-            Ngang (Landscape)
+            Landscape
           </button>
         </div>
       </div>
 
       <label class="chromex-pdf-field">
-        <span class="chromex-pdf-label">Lề trang</span>
+        <span class="chromex-pdf-label">Page Margins</span>
         <div class="chromex-select-wrap">
           <select id="chromex-pdf-margin">
-            <option value="0">0 mm (Tràn lề)</option>
-            <option value="5">5 mm (Rất hẹp)</option>
-            <option value="8">8 mm (Hẹp)</option>
-            <option value="10" selected>10 mm (Tiêu chuẩn)</option>
-            <option value="15">15 mm (Thoải mái)</option>
-            <option value="20">20 mm (Rộng)</option>
-            <option value="25">25 mm (In ấn / Rất rộng)</option>
-            <option value="custom">Tùy chỉnh (mm)...</option>
+            <option value="0">0 mm (Borderless)</option>
+            <option value="5">5 mm (Extra Narrow)</option>
+            <option value="8">8 mm (Narrow)</option>
+            <option value="10" selected>10 mm (Standard)</option>
+            <option value="15">15 mm (Comfortable)</option>
+            <option value="20">20 mm (Wide)</option>
+            <option value="25">25 mm (Extra Wide / Print)</option>
+            <option value="custom">Custom (mm)...</option>
           </select>
           ${chevronSvg}
         </div>
@@ -222,7 +222,7 @@ export function openPdfExportModal(params: {
 
       <div id="chromex-pdf-custom-wrap" class="chromex-custom-margin" hidden>
         <label class="chromex-pdf-field">
-          <span class="chromex-pdf-label">Nhập kích thước lề (0 – 50 mm)</span>
+          <span class="chromex-pdf-label">Custom margin (0 – 50 mm)</span>
           <div class="chromex-input-unit">
             <input id="chromex-pdf-custom-margin" type="number" min="0" max="50" step="1" value="12" />
             <span>mm</span>
@@ -233,9 +233,9 @@ export function openPdfExportModal(params: {
       <div id="chromex-pdf-error" class="chromex-pdf-error" hidden></div>
     </div>
     <div class="chromex-pdf-footer">
-      <button type="button" id="chromex-pdf-cancel" class="chromex-pdf-btn">Hủy</button>
-      <button type="button" id="chromex-pdf-vector" class="chromex-pdf-btn" title="Dùng hộp thoại Save as PDF của Chrome để chữ sắc nét dạng vector">In PDF (Vector)</button>
-      <button type="button" id="chromex-pdf-submit" class="chromex-pdf-btn primary">Tải PDF</button>
+      <button type="button" id="chromex-pdf-cancel" class="chromex-pdf-btn">Cancel</button>
+      <button type="button" id="chromex-pdf-vector" class="chromex-pdf-btn" title="Use Chrome's native Save as PDF dialog for crisp vector text">Print PDF (Vector)</button>
+      <button type="button" id="chromex-pdf-submit" class="chromex-pdf-btn primary">Download PDF</button>
     </div>
   `;
 
@@ -263,7 +263,7 @@ export function openPdfExportModal(params: {
     if (selMargin.value === 'custom') {
       const parsed = Number(inputCustomMargin.value);
       if (!Number.isFinite(parsed) || parsed < 0 || parsed > 50) {
-        errorBox.textContent = 'Kích thước lề tùy chỉnh phải nằm trong khoảng 0 đến 50 mm.';
+        errorBox.textContent = 'Custom margin must be between 0 and 50 mm.';
         errorBox.hidden = false;
         return null;
       }
@@ -329,7 +329,7 @@ export function openPdfExportModal(params: {
   btnSubmit.addEventListener('click', async () => {
     const activeTarget = params.getTargetElement();
     if (!activeTarget) {
-      errorBox.textContent = 'Không tìm thấy nội dung để xuất PDF.';
+      errorBox.textContent = 'No content found to export as PDF.';
       errorBox.hidden = false;
       return;
     }
@@ -340,19 +340,19 @@ export function openPdfExportModal(params: {
     btnSubmit.disabled = true;
     btnVector.disabled = true;
     btnCancel.disabled = true;
-    btnSubmit.textContent = 'Đang tạo PDF...';
+    btnSubmit.textContent = 'Generating PDF...';
 
     try {
       await exportElementToPdf(activeTarget, params.getFileName(), opts);
       closeModal();
     } catch (err) {
       errorBox.textContent =
-        err instanceof Error ? `Lỗi tạo PDF: ${err.message}` : 'Không thể tạo file PDF.';
+        err instanceof Error ? `PDF export error: ${err.message}` : 'Failed to generate PDF file.';
       errorBox.hidden = false;
       btnSubmit.disabled = false;
       btnVector.disabled = false;
       btnCancel.disabled = false;
-      btnSubmit.textContent = 'Tải PDF';
+      btnSubmit.textContent = 'Download PDF';
     }
   });
 }

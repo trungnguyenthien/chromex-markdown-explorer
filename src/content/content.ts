@@ -137,7 +137,7 @@ async function run(): Promise<void> {
     btnCopyPath.type = 'button';
     btnCopyPath.className = 'chromex-btn';
     btnCopyPath.textContent = 'Copy Path';
-    btnCopyPath.title = 'Sao chép đường dẫn file';
+    btnCopyPath.title = 'Copy file path';
     btnCopyPath.addEventListener('click', async () => {
       const pathText =
         location.protocol === 'file:'
@@ -154,7 +154,7 @@ async function run(): Promise<void> {
     btnPdf.type = 'button';
     btnPdf.className = 'chromex-btn';
     btnPdf.textContent = 'PDF';
-    btnPdf.title = 'Xuất file PDF';
+    btnPdf.title = 'Export PDF';
     btnPdf.addEventListener('click', () => {
       openPdfExportModal({
         getTargetElement: () =>

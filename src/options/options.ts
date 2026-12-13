@@ -159,26 +159,26 @@ function renderThemeSection(): void {
   selContentTheme.addEventListener('change', async () => {
     settings.theme.contentTheme = selContentTheme.value as ContentTheme;
     await saveSyncSettings({ theme: settings.theme });
-    showToast('Đã lưu Content Theme');
+    showToast('Saved Content Theme');
   });
 
   selContentWidth.addEventListener('change', async () => {
     settings.theme.contentWidth = selContentWidth.value as ContentWidth;
     await saveSyncSettings({ theme: settings.theme });
-    showToast('Đã lưu Content Width');
+    showToast('Saved Content Width');
   });
 
   selExtensionIcon.addEventListener('change', async () => {
     settings.theme.extensionIcon = selExtensionIcon.value as ExtensionIconVariant;
     await saveSyncSettings({ theme: settings.theme });
-    showToast('Đã cập nhật Extension Icon');
+    showToast('Updated Extension Icon');
   });
 
   selUiTheme.addEventListener('change', async () => {
     settings.theme.uiTheme = selUiTheme.value as UiThemeMode;
     applyUiTheme(settings.theme.uiTheme);
     await saveSyncSettings({ theme: settings.theme });
-    showToast('Đã lưu UI Theme');
+    showToast('Saved UI Theme');
   });
 }
 
@@ -188,7 +188,7 @@ function renderCompilerSection(): void {
     const row = createToggleRow(key, settings.compiler.options[key], async (next) => {
       settings.compiler.options[key] = next;
       await saveSyncSettings({ compiler: settings.compiler });
-      showToast(`Đã cập nhật compiler.${key}`);
+      showToast(`Updated compiler.${key}`);
     });
     compilerListEl.appendChild(row);
   }
@@ -200,7 +200,7 @@ function renderContentSection(): void {
     const row = createToggleRow(key, settings.content[key], async (next) => {
       settings.content[key] = next;
       await saveSyncSettings({ content: settings.content });
-      showToast(`Đã cập nhật content.${key}`);
+      showToast(`Updated content.${key}`);
     });
     contentListEl.appendChild(row);
   }
@@ -217,29 +217,29 @@ function renderExplorerSection(): void {
       .map((s) => s.trim())
       .filter(Boolean);
     await saveSyncSettings({ explorer: settings.explorer });
-    showToast('Đã lưu danh sách thư mục bỏ qua');
+    showToast('Saved ignored folders');
   });
 
   chkDefNonMd.addEventListener('change', async () => {
     settings.explorer.showNonMarkdownFiles = chkDefNonMd.checked;
     await saveSyncSettings({ explorer: settings.explorer });
-    showToast('Đã lưu cấu hình Explorer');
+    showToast('Saved Explorer settings');
   });
 
   chkDefHidden.addEventListener('change', async () => {
     settings.explorer.showHiddenFolders = chkDefHidden.checked;
     await saveSyncSettings({ explorer: settings.explorer });
-    showToast('Đã lưu cấu hình Explorer');
+    showToast('Saved Explorer settings');
   });
 
   btnClearRecent.addEventListener('click', async () => {
     await clearRecentFolders();
-    showToast('Đã xóa lịch sử Recent Folders');
+    showToast('Cleared Recent Folders');
   });
 
   btnClearBookmarks.addEventListener('click', async () => {
     await clearBookmarkedFolders();
-    showToast('Đã xóa toàn bộ Bookmarked Folders');
+    showToast('Cleared all Bookmarked Folders');
   });
 }
 
@@ -254,15 +254,15 @@ async function renderFileAccessSection(): Promise<void> {
 
   const msg = document.createElement('span');
   msg.textContent = allowed
-    ? 'Quyền truy cập file:// đã được bật trên Chrome.'
-    : 'Chưa bật "Allow access to file URLs". Hãy bật quyền này trong trang quản lý Extension để đọc trực tiếp file://.';
+    ? 'Access to file:// URLs is enabled in Chrome.'
+    : '"Allow access to file URLs" is disabled. Enable it on the Extension Details page to view local file:// links directly.';
   fileStatusBox.appendChild(msg);
 
   if (!allowed && typeof chrome !== 'undefined' && chrome.runtime?.id) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'opt-btn';
-    btn.textContent = 'Mở cài đặt Extension';
+    btn.textContent = 'Open Extension Settings';
     btn.addEventListener('click', () => {
       void chrome.runtime.sendMessage({ type: 'OPEN_EXTENSIONS_PAGE' });
     });
@@ -279,20 +279,20 @@ async function renderFileAccessSection(): Promise<void> {
   chkFileContentType.addEventListener('change', async () => {
     fileRule.contentTypeDetection = chkFileContentType.checked;
     await saveOrigins(settings.origins);
-    showToast('Đã cập nhật File Access');
+    showToast('Updated File Access');
   });
 
   chkFilePathMatch.addEventListener('change', async () => {
     fileRule.pathMatchingEnabled = chkFilePathMatch.checked;
     await saveOrigins(settings.origins);
-    showToast('Đã cập nhật File Access');
+    showToast('Updated File Access');
   });
 
   inputFileRegex.addEventListener('change', async () => {
     fileRule.pathMatchingRegex = inputFileRegex.value.trim() || DEFAULT_PATH_REGEX;
     inputFileRegex.value = fileRule.pathMatchingRegex;
     await saveOrigins(settings.origins);
-    showToast('Đã cập nhật RegExp cho file://');
+    showToast('Updated RegExp for file://');
   });
 }
 
@@ -326,7 +326,7 @@ function renderSiteAccessSection(): void {
       delete settings.origins[pattern];
       await saveOrigins(settings.origins);
       renderSiteAccessSection();
-      showToast(`Đã xóa ${pattern}`);
+      showToast(`Removed ${pattern}`);
     });
 
     header.append(title, removeBtn);
@@ -337,7 +337,7 @@ function renderSiteAccessSection(): void {
     const ctToggle = createToggleRow('', rule.contentTypeDetection, async (next) => {
       rule.contentTypeDetection = next;
       await saveOrigins(settings.origins);
-      showToast(`Đã cập nhật ${pattern}`);
+      showToast(`Updated ${pattern}`);
     });
     const ctText = document.createElement('span');
     ctText.className = 'rule-label';
@@ -351,7 +351,7 @@ function renderSiteAccessSection(): void {
     const pmToggle = createToggleRow('', rule.pathMatchingEnabled, async (next) => {
       rule.pathMatchingEnabled = next;
       await saveOrigins(settings.origins);
-      showToast(`Đã cập nhật ${pattern}`);
+      showToast(`Updated ${pattern}`);
     });
     const pmLabel = document.createElement('span');
     pmLabel.className = 'rule-label';
@@ -365,7 +365,7 @@ function renderSiteAccessSection(): void {
       rule.pathMatchingRegex = regexInput.value.trim() || DEFAULT_PATH_REGEX;
       regexInput.value = rule.pathMatchingRegex;
       await saveOrigins(settings.origins);
-      showToast(`Đã cập nhật RegExp cho ${pattern}`);
+      showToast(`Updated RegExp for ${pattern}`);
     });
 
     line2.append(pmToggle, pmLabel, regexInput);
@@ -382,14 +382,14 @@ inputAddSite.addEventListener('keydown', (e) => {
 async function handleAddSite(): Promise<void> {
   const pattern = normalizeOriginPattern(inputAddSite.value);
   if (!pattern || pattern === 'file://') {
-    showToast('URL / Origin không hợp lệ');
+    showToast('Invalid URL or origin pattern');
     return;
   }
 
   if (typeof chrome !== 'undefined' && chrome.permissions?.request) {
     const granted = await chrome.permissions.request({ origins: [pattern] });
     if (!granted) {
-      showToast('Người dùng từ chối cấp quyền cho origin này');
+      showToast('Permission denied for this origin');
       return;
     }
   }
@@ -401,7 +401,7 @@ async function handleAddSite(): Promise<void> {
 
   inputAddSite.value = '';
   renderSiteAccessSection();
-  showToast(`Đã thêm ${pattern}`);
+  showToast(`Added ${pattern}`);
 }
 
 void init();

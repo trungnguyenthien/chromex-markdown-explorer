@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,18 +9,18 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="topbar-left">
-        <button id="btn-toggle-sidebar" class="btn btn-icon active" type="button" title="Ẩn/Hiện Sidebar">☰</button>
+        <button id="btn-toggle-sidebar" class="btn btn-icon active" type="button" title="Toggle Sidebar">☰</button>
         <span class="brand-pill">ChromeX MD</span>
-        <nav id="breadcrumb" class="breadcrumb">Chưa chọn thư mục</nav>
+        <nav id="breadcrumb" class="breadcrumb">No folder selected</nav>
       </div>
       <div class="topbar-right">
-        <button id="btn-raw-toggle" class="btn" type="button" title="Chuyển đổi Rendered / Raw">Raw</button>
-        <button id="btn-copy-md" class="btn" type="button" title="Sao chép mã nguồn Markdown">Copy MD</button>
-        <button id="btn-copy-path" class="btn" type="button" title="Sao chép đường dẫn file">Copy Path</button>
-        <button id="btn-reload" class="btn" type="button" title="Tải lại file">Reload</button>
-        <button id="btn-export-pdf" class="btn" type="button" title="Xuất file PDF">PDF</button>
-        <button id="btn-toggle-toc" class="btn" type="button" title="Mục lục (TOC)">TOC</button>
-        <button id="btn-options" class="btn" type="button" title="Cài đặt">Settings</button>
+        <button id="btn-raw-toggle" class="btn" type="button" title="Toggle Rendered / Raw">Raw</button>
+        <button id="btn-copy-md" class="btn" type="button" title="Copy Markdown source">Copy MD</button>
+        <button id="btn-copy-path" class="btn" type="button" title="Copy file path">Copy Path</button>
+        <button id="btn-reload" class="btn" type="button" title="Reload file">Reload</button>
+        <button id="btn-export-pdf" class="btn" type="button" title="Export PDF">PDF</button>
+        <button id="btn-toggle-toc" class="btn" type="button" title="Table of Contents (TOC)">TOC</button>
+        <button id="btn-options" class="btn" type="button" title="Settings">Settings</button>
       </div>
     </header>
 
@@ -29,9 +29,9 @@
         <div class="sidebar-controls">
           <div class="sidebar-actions">
             <button id="btn-open-folder" class="btn btn-primary" type="button">Open Folder</button>
-            <button id="btn-bookmark-folder" class="btn btn-icon bookmark-btn" type="button" title="Bookmark thư mục hiện tại" disabled>☆</button>
+            <button id="btn-bookmark-folder" class="btn btn-icon bookmark-btn" type="button" title="Bookmark current folder" disabled>☆</button>
           </div>
-          <input id="tree-search" class="search-input" type="search" placeholder="Tìm tên file hoặc thư mục..." />
+          <input id="tree-search" class="search-input" type="search" placeholder="Search files or folders..." />
           <div class="filter-toggles">
             <label class="filter-toggle">
               <input id="chk-show-non-md" type="checkbox" />
@@ -61,8 +61,8 @@
         <div id="empty-state" class="empty-state">
           <h2>ChromeX Markdown Explorer</h2>
           <p>
-            Chọn một thư mục trên máy tính để duyệt cây thư mục và đọc file Markdown.
-            Mọi thư mục con (kể cả thư mục chưa có file Markdown) luôn được giữ nguyên để bạn đi tiếp vào các tầng sâu hơn.
+            Select a local folder to browse its directory tree and read Markdown files.
+            All subdirectories (including folders without Markdown files) remain visible so you can navigate deeper.
           </p>
           <button id="btn-empty-open" class="btn btn-primary" type="button">Open Folder</button>
         </div>
