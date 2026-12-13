@@ -122,37 +122,76 @@ export function openPdfExportModal(params: {
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-labelledby', 'chromex-pdf-title');
 
+  const displayFileName = sanitizePdfFileName(fileNameHint());
+
+  function fileNameHint(): string {
+    return params.getFileName() || 'document';
+  }
+
+  const chevronSvg = `<svg class="chromex-select-chevron" width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 8l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
   dialog.innerHTML = `
     <div class="chromex-pdf-header">
-      <h3 id="chromex-pdf-title">Xuất file PDF</h3>
+      <div>
+        <h3 id="chromex-pdf-title">Xuất file PDF</h3>
+        <div class="chromex-pdf-subtitle"></div>
+      </div>
       <button type="button" class="chromex-pdf-close" aria-label="Đóng">✕</button>
     </div>
     <div class="chromex-pdf-body">
       <label class="chromex-pdf-field">
-        <span>Khổ giấy</span>
-        <select id="chromex-pdf-format">
-          <option value="a4" selected>A4 (210 × 297 mm)</option>
-          <option value="a3">A3 (297 × 420 mm)</option>
-          <option value="a5">A5 (148 × 210 mm)</option>
-          <option value="letter">Letter (215.9 × 279.4 mm)</option>
-          <option value="legal">Legal (215.9 × 355.6 mm)</option>
-        </select>
+        <span class="chromex-pdf-label">Khổ giấy</span>
+        <div class="chromex-select-wrap">
+          <select id="chromex-pdf-format">
+            <option value="a4" selected>A4 (210 × 297 mm)</option>
+            <option value="a3">A3 (297 × 420 mm)</option>
+            <option value="a5">A5 (148 × 210 mm)</option>
+            <option value="letter">Letter (215.9 × 279.4 mm)</option>
+            <option value="legal">Legal (215.9 × 355.6 mm)</option>
+          </select>
+          ${chevronSvg}
+        </div>
       </label>
+
+      <div class="chromex-pdf-field">
+        <span class="chromex-pdf-label">Hướng giấy</span>
+        <div class="chromex-segmented" role="group" aria-label="Hướng giấy">
+          <button type="button" class="chromex-seg-btn active" data-orientation="portrait">
+            Dọc (Portrait)
+          </button>
+          <button type="button" class="chromex-seg-btn" data-orientation="landscape">
+            Ngang (Landscape)
+          </button>
+        </div>
+      </div>
+
       <label class="chromex-pdf-field">
-        <span>Hướng giấy</span>
-        <select id="chromex-pdf-orientation">
-          <option value="portrait" selected>Dọc (Portrait)</option>
-          <option value="landscape">Ngang (Landscape)</option>
-        </select>
+        <span class="chromex-pdf-label">Lề trang</span>
+        <div class="chromex-select-wrap">
+          <select id="chromex-pdf-margin">
+            <option value="0">0 mm (Tràn lề)</option>
+            <option value="5">5 mm (Rất hẹp)</option>
+            <option value="8">8 mm (Hẹp)</option>
+            <option value="10" selected>10 mm (Tiêu chuẩn)</option>
+            <option value="15">15 mm (Thoải mái)</option>
+            <option value="20">20 mm (Rộng)</option>
+            <option value="25">25 mm (In ấn / Rất rộng)</option>
+            <option value="custom">Tùy chỉnh (mm)...</option>
+          </select>
+          ${chevronSvg}
+        </div>
       </label>
-      <label class="chromex-pdf-field">
-        <span>Lề trang</span>
-        <select id="chromex-pdf-margin">
-          <option value="10" selected>10 mm (Tiêu chuẩn)</option>
-          <option value="5">5 mm (Hẹp)</option>
-          <option value="0">0 mm (Tràn lề)</option>
-        </select>
-      </label>
+
+      <div id="chromex-pdf-custom-wrap" class="chromex-custom-margin" hidden>
+        <label class="chromex-pdf-field">
+          <span class="chromex-pdf-label">Nhập kích thước lề (0 – 50 mm)</span>
+          <div class="chromex-input-unit">
+            <input id="chromex-pdf-custom-margin" type="number" min="0" max="50" step="1" value="12" />
+            <span>mm</span>
+          </div>
+        </label>
+      </div>
+
       <div id="chromex-pdf-error" class="chromex-pdf-error" hidden></div>
     </div>
     <div class="chromex-pdf-footer">
@@ -161,16 +200,41 @@ export function openPdfExportModal(params: {
     </div>
   `;
 
+  const subtitleEl = dialog.querySelector<HTMLElement>('.chromex-pdf-subtitle')!;
+  subtitleEl.textContent = displayFileName;
+
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
 
   const selFormat = dialog.querySelector<HTMLSelectElement>('#chromex-pdf-format')!;
-  const selOrientation = dialog.querySelector<HTMLSelectElement>('#chromex-pdf-orientation')!;
+  const segButtons = Array.from(dialog.querySelectorAll<HTMLButtonElement>('.chromex-seg-btn'));
   const selMargin = dialog.querySelector<HTMLSelectElement>('#chromex-pdf-margin')!;
+  const customWrap = dialog.querySelector<HTMLElement>('#chromex-pdf-custom-wrap')!;
+  const inputCustomMargin = dialog.querySelector<HTMLInputElement>('#chromex-pdf-custom-margin')!;
   const errorBox = dialog.querySelector<HTMLElement>('#chromex-pdf-error')!;
   const btnClose = dialog.querySelector<HTMLButtonElement>('.chromex-pdf-close')!;
   const btnCancel = dialog.querySelector<HTMLButtonElement>('#chromex-pdf-cancel')!;
   const btnSubmit = dialog.querySelector<HTMLButtonElement>('#chromex-pdf-submit')!;
+
+  let selectedOrientation: PdfOrientation = 'portrait';
+
+  for (const btn of segButtons) {
+    btn.addEventListener('click', () => {
+      selectedOrientation = (btn.dataset.orientation as PdfOrientation) || 'portrait';
+      for (const b of segButtons) {
+        b.classList.toggle('active', b === btn);
+      }
+    });
+  }
+
+  selMargin.addEventListener('change', () => {
+    const isCustom = selMargin.value === 'custom';
+    customWrap.hidden = !isCustom;
+    if (isCustom) {
+      inputCustomMargin.focus();
+      inputCustomMargin.select();
+    }
+  });
 
   const closeModal = () => {
     window.removeEventListener('keydown', onKeyDown);
@@ -202,6 +266,19 @@ export function openPdfExportModal(params: {
       return;
     }
 
+    let marginMm = 10;
+    if (selMargin.value === 'custom') {
+      const parsed = Number(inputCustomMargin.value);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 50) {
+        errorBox.textContent = 'Kích thước lề tùy chỉnh phải nằm trong khoảng 0 đến 50 mm.';
+        errorBox.hidden = false;
+        return;
+      }
+      marginMm = parsed;
+    } else {
+      marginMm = Number(selMargin.value);
+    }
+
     errorBox.hidden = true;
     btnSubmit.disabled = true;
     btnCancel.disabled = true;
@@ -210,8 +287,8 @@ export function openPdfExportModal(params: {
     try {
       await exportElementToPdf(activeTarget, params.getFileName(), {
         format: selFormat.value as PdfPaperFormat,
-        orientation: selOrientation.value as PdfOrientation,
-        marginMm: Number(selMargin.value),
+        orientation: selectedOrientation,
+        marginMm,
       });
       closeModal();
     } catch (err) {
