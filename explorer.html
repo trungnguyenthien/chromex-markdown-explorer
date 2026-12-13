@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromeX Markdown Explorer</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-toggle-sidebar" class="btn btn-icon active" type="button" title="Ẩn/Hiện Sidebar">☰</button>
+        <span class="brand-pill">ChromeX MD</span>
+        <nav id="breadcrumb" class="breadcrumb">Chưa chọn thư mục</nav>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-raw-toggle" class="btn" type="button" title="Chuyển đổi Rendered / Raw">Raw</button>
+        <button id="btn-copy-md" class="btn" type="button" title="Sao chép mã nguồn Markdown">Copy MD</button>
+        <button id="btn-copy-path" class="btn" type="button" title="Sao chép đường dẫn file">Copy Path</button>
+        <button id="btn-reload" class="btn" type="button" title="Tải lại file">Reload</button>
+        <button id="btn-print" class="btn" type="button" title="In hoặc Xuất PDF">Print</button>
+        <button id="btn-toggle-toc" class="btn" type="button" title="Mục lục (TOC)">TOC</button>
+        <button id="btn-options" class="btn" type="button" title="Cài đặt">Settings</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside id="sidebar-left" class="sidebar-left">
+        <div class="sidebar-controls">
+          <div class="sidebar-actions">
+            <button id="btn-open-folder" class="btn btn-primary" type="button">Open Folder</button>
+            <button id="btn-bookmark-folder" class="btn btn-icon bookmark-btn" type="button" title="Bookmark thư mục hiện tại" disabled>☆</button>
+          </div>
+          <input id="tree-search" class="search-input" type="search" placeholder="Tìm tên file hoặc thư mục..." />
+          <div class="filter-toggles">
+            <label class="filter-toggle">
+              <input id="chk-show-non-md" type="checkbox" />
+              <span>Show non-markdown files</span>
+            </label>
+            <label class="filter-toggle">
+              <input id="chk-show-hidden" type="checkbox" />
+              <span>Show hidden / ignored folders</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="bookmarks-section">
+          <div class="section-label">Bookmarked Folders</div>
+          <div id="bookmarks-list"></div>
+        </div>
+
+        <div class="recent-section">
+          <div class="section-label">Recent Folders</div>
+          <div id="recent-list"></div>
+        </div>
+
+        <div id="tree-container" class="tree-container"></div>
+      </aside>
+
+      <main id="main-viewer" class="main-viewer">
+        <div id="empty-state" class="empty-state">
+          <h2>ChromeX Markdown Explorer</h2>
+          <p>
+            Chọn một thư mục trên máy tính để duyệt cây thư mục và đọc file Markdown.
+            Mọi thư mục con (kể cả thư mục chưa có file Markdown) luôn được giữ nguyên để bạn đi tiếp vào các tầng sâu hơn.
+          </p>
+          <button id="btn-empty-open" class="btn btn-primary" type="button">Open Folder</button>
+        </div>
+        <div id="viewer-content" hidden></div>
+      </main>
+
+      <aside id="sidebar-toc" class="sidebar-toc hidden">
+        <div class="section-label">Table of Contents</div>
+        <nav id="toc-list" class="toc-list"></nav>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="/src/explorer/explorer.ts"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromeX Markdown Explorer — Options</title>
+</head>
+<body>
+  <div class="options-container">
+    <header class="options-header">
+      <div class="options-title">
+        <h1>ChromeX Markdown Explorer</h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-explorer" class="opt-btn opt-btn-primary" type="button">Open Explorer Workspace</button>
+      </div>
+    </header>
+
+    <nav class="tab-nav">
+      <button id="tab-btn-settings" class="tab-btn active" type="button">Theme, Compiler & Content</button>
+      <button id="tab-btn-access" class="tab-btn" type="button">File Access & Site Access</button>
+    </nav>
+
+    <!-- Tab 1: Theme, Compiler, Content, Explorer -->
+    <section id="panel-settings" class="tab-panel">
+      <div class="settings-grid">
+        <div>
+          <h2 class="section-heading">Theme</h2>
+          <div class="card">
+            <div class="form-row">
+              <label class="form-label" for="sel-content-theme">Content Theme</label>
+              <select id="sel-content-theme" class="opt-select">
+                <option value="GITHUB">GITHUB</option>
+                <option value="GITHUB-DARK">GITHUB-DARK</option>
+                <option value="SOLARIZED-LIGHT">SOLARIZED-LIGHT</option>
+                <option value="SOLARIZED-DARK">SOLARIZED-DARK</option>
+                <option value="VSCODE-LIGHT">VSCODE-LIGHT</option>
+                <option value="VSCODE-DARK">VSCODE-DARK</option>
+                <option value="MINIMAL">MINIMAL</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="sel-content-width">Content Width</label>
+              <select id="sel-content-width" class="opt-select">
+                <option value="SMALL">SMALL</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="LARGE">LARGE</option>
+                <option value="FULL">FULL</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="sel-extension-icon">Extension Icon</label>
+              <select id="sel-extension-icon" class="opt-select">
+                <option value="DEFAULT">DEFAULT</option>
+                <option value="DARK">DARK</option>
+                <option value="LIGHT">LIGHT</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label" for="sel-ui-theme">Popup &amp; Options Page</label>
+              <select id="sel-ui-theme" class="opt-select">
+                <option value="LIGHT">LIGHT</option>
+                <option value="DARK">DARK</option>
+                <option value="AUTO">AUTO</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-heading">Compiler</h2>
+          <div class="card">
+            <select id="sel-compiler-engine" class="opt-select compiler-select" aria-label="Markdown compiler">
+              <option value="MARKDOWN-IT">MARKDOWN-IT</option>
+            </select>
+            <div id="compiler-options-list" class="toggle-scroll-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-heading">Content</h2>
+          <div class="card">
+            <div id="content-options-list" class="toggle-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-heading">Explorer Preferences</h2>
+        <div class="card">
+          <div class="form-row">
+            <label class="form-label" for="input-ignored-folders">Ignored Folders (comma-separated)</label>
+            <input id="input-ignored-folders" class="underline-input" type="text" />
+          </div>
+          <div class="rule-line">
+            <label class="toggle-row">
+              <span class="switch">
+                <input id="chk-def-non-md" type="checkbox" />
+                <span class="slider"></span>
+              </span>
+              <span>Show non-markdown files by default</span>
+            </label>
+          </div>
+          <div class="rule-line">
+            <label class="toggle-row">
+              <span class="switch">
+                <input id="chk-def-hidden" type="checkbox" />
+                <span class="slider"></span>
+              </span>
+              <span>Show hidden / ignored folders by default</span>
+            </label>
+          </div>
+          <div class="rule-line">
+            <button id="btn-clear-recent" class="opt-btn" type="button">Clear Recent Folders</button>
+            <button id="btn-clear-bookmarks" class="opt-btn" type="button">Clear Bookmarked Folders</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: File Access & Site Access -->
+    <section id="panel-access" class="tab-panel" hidden>
+      <div class="access-section">
+        <h2 class="section-heading">File Access</h2>
+        <div id="file-access-status" class="status-box warn"></div>
+        <div class="card">
+          <div class="origin-header">
+            <span class="origin-title">file://</span>
+          </div>
+          <div class="rule-line">
+            <label class="switch">
+              <input id="chk-file-content-type" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+            <span class="rule-label">
+              Content Type Detection: <span class="mono-inline">text/markdown, text/x-markdown, text/plain</span>
+            </span>
+          </div>
+          <div class="rule-line">
+            <label class="switch">
+              <input id="chk-file-path-match" type="checkbox" />
+              <span class="slider"></span>
+            </label>
+            <span class="rule-label">Path Matching RegExp:</span>
+            <input id="input-file-regex" class="underline-input" type="text" />
+          </div>
+        </div>
+      </div>
+
+      <div class="access-section">
+        <h2 class="section-heading">Site Access</h2>
+        <div class="card amber card-spaced">
+          <div class="add-site-row">
+            <input
+              id="input-add-site"
+              class="underline-input"
+              type="text"
+              placeholder="Copy/paste URL address here (VD: https://raw.githubusercontent.com/* hoặc *://*/*)"
+            />
+            <button id="btn-add-site" class="opt-btn" type="button">ADD</button>
+          </div>
+        </div>
+        <div id="site-rules-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/src/options/options.ts"></script>
+</body>
+</html>
