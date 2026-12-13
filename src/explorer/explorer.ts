@@ -7,6 +7,7 @@ import {
   compileMarkdown,
   renderMermaidBlocks,
 } from '../shared/compiler';
+import { openPdfExportModal } from '../shared/pdf-export';
 import {
   applyUiTheme,
   DEFAULT_PATH_REGEX,
@@ -83,7 +84,7 @@ const btnRawToggle = document.getElementById('btn-raw-toggle') as HTMLButtonElem
 const btnCopyMd = document.getElementById('btn-copy-md') as HTMLButtonElement;
 const btnCopyPath = document.getElementById('btn-copy-path') as HTMLButtonElement;
 const btnReload = document.getElementById('btn-reload') as HTMLButtonElement;
-const btnPrint = document.getElementById('btn-print') as HTMLButtonElement;
+const btnExportPdf = document.getElementById('btn-export-pdf') as HTMLButtonElement;
 const btnToggleToc = document.getElementById('btn-toggle-toc') as HTMLButtonElement;
 const btnOptions = document.getElementById('btn-options') as HTMLButtonElement;
 const searchInput = document.getElementById('tree-search') as HTMLInputElement;
@@ -181,7 +182,15 @@ function bindEvents(): void {
     }
   });
 
-  btnPrint.addEventListener('click', () => window.print());
+  btnExportPdf.addEventListener('click', () => {
+    openPdfExportModal({
+      getTargetElement: () =>
+        viewerContentEl.hidden
+          ? null
+          : viewerContentEl.querySelector<HTMLElement>('.chromex-md-body, .raw-pre'),
+      getFileName: () => state.selectedPath ?? 'document',
+    });
+  });
 
   btnToggleToc.addEventListener('click', () => {
     state.tocOpen = !state.tocOpen;

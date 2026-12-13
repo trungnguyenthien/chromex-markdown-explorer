@@ -359,11 +359,163 @@
 .chromex-md-body[data-md-theme$="-DARK"] .hljs-built_in { color: #79c0ff; }
 
 @media print {
-  .chromex-code-copy { display: none !important; }
+  .chromex-code-copy,
+  .chromex-pdf-backdrop { display: none !important; }
   .chromex-md-body {
     max-width: 100% !important;
     padding: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
   }
+}
+
+/* PDF Export Modal */
+.chromex-pdf-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(15, 23, 42, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.chromex-pdf-dialog {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13.5px;
+  overflow: hidden;
+}
+
+[data-ui-theme="dark"] .chromex-pdf-dialog,
+.chromex-dark-bg .chromex-pdf-dialog {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+.chromex-pdf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+[data-ui-theme="dark"] .chromex-pdf-header,
+.chromex-dark-bg .chromex-pdf-header {
+  border-bottom-color: #334155;
+}
+
+.chromex-pdf-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chromex-pdf-close {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.chromex-pdf-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chromex-pdf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chromex-pdf-field span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+[data-ui-theme="dark"] .chromex-pdf-field span,
+.chromex-dark-bg .chromex-pdf-field span {
+  color: #cbd5e1;
+}
+
+.chromex-pdf-field select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+[data-ui-theme="dark"] .chromex-pdf-field select,
+.chromex-dark-bg .chromex-pdf-field select {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+.chromex-pdf-error {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 12.5px;
+}
+
+.chromex-pdf-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+[data-ui-theme="dark"] .chromex-pdf-footer,
+.chromex-dark-bg .chromex-pdf-footer {
+  border-top-color: #334155;
+}
+
+.chromex-pdf-btn {
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+[data-ui-theme="dark"] .chromex-pdf-btn,
+.chromex-dark-bg .chromex-pdf-btn {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+.chromex-pdf-btn.primary {
+  background: #3b596a;
+  border-color: #3b596a;
+  color: #ffffff;
+}
+
+.chromex-pdf-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

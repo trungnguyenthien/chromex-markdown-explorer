@@ -7,6 +7,7 @@ import {
   compileMarkdown,
   renderMermaidBlocks,
 } from '../shared/compiler';
+import { openPdfExportModal } from '../shared/pdf-export';
 import {
   DEFAULT_PATH_REGEX,
   isDarkContentTheme,
@@ -149,11 +150,19 @@ async function run(): Promise<void> {
       }, 1400);
     });
 
-    const btnPrint = document.createElement('button');
-    btnPrint.type = 'button';
-    btnPrint.className = 'chromex-btn';
-    btnPrint.textContent = 'Print';
-    btnPrint.addEventListener('click', () => window.print());
+    const btnPdf = document.createElement('button');
+    btnPdf.type = 'button';
+    btnPdf.className = 'chromex-btn';
+    btnPdf.textContent = 'PDF';
+    btnPdf.title = 'Xuất file PDF';
+    btnPdf.addEventListener('click', () => {
+      openPdfExportModal({
+        getTargetElement: () =>
+          document.querySelector<HTMLElement>('.chromex-md-body, .chromex-raw-view'),
+        getFileName: () =>
+          decodeURIComponent(location.pathname.split('/').pop() || 'document'),
+      });
+    });
 
     const btnToc = document.createElement('button');
     btnToc.type = 'button';
@@ -180,7 +189,7 @@ async function run(): Promise<void> {
       void chrome.runtime.sendMessage({ type: 'OPEN_OPTIONS' });
     });
 
-    right.append(btnRaw, btnCopy, btnCopyPath, btnPrint, btnToc, btnExplorer, btnOptions);
+    right.append(btnRaw, btnCopy, btnCopyPath, btnPdf, btnToc, btnExplorer, btnOptions);
     toolbar.append(left, right);
     document.body.appendChild(toolbar);
 
