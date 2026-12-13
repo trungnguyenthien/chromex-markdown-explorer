@@ -31,6 +31,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   }
 });
 
+chrome.action.onClicked.addListener(async () => {
+  await chrome.tabs.create({ url: chrome.runtime.getURL('explorer.html') });
+});
+
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status !== 'complete') return;
   const url = tab.url;

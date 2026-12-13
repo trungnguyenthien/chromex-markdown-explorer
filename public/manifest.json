@@ -2,15 +2,14 @@
   "manifest_version": 3,
   "name": "ChromeX Markdown Explorer",
   "version": "1.0.0",
-  "description": "Browse local folders (always keeping subdirectories accessible) and view rendered Markdown in Explorer, Side Panel, file://, and web sites.",
+  "description": "Browse local folders (always keeping subdirectories accessible) and view rendered Markdown in Explorer, file://, and web sites.",
   "icons": {
     "16": "icons/icon-default-16.png",
     "48": "icons/icon-default-48.png",
     "128": "icons/icon-default-128.png"
   },
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "ChromeX Markdown Explorer",
+    "default_title": "Open ChromeX Markdown Explorer",
     "default_icon": {
       "16": "icons/icon-default-16.png",
       "48": "icons/icon-default-48.png",
@@ -21,9 +20,6 @@
     "page": "options.html",
     "open_in_tab": true
   },
-  "side_panel": {
-    "default_path": "sidepanel.html"
-  },
   "background": {
     "service_worker": "service-worker.js",
     "type": "module"
@@ -31,8 +27,7 @@
   "permissions": [
     "storage",
     "tabs",
-    "scripting",
-    "sidePanel"
+    "scripting"
   ],
   "optional_host_permissions": [
     "<all_urls>"

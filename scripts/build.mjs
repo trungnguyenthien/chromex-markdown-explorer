@@ -23,9 +23,7 @@ async function buildExtensionPagesAndWorker() {
       rollupOptions: {
         input: {
           explorer: resolve(rootDir, 'explorer.html'),
-          sidepanel: resolve(rootDir, 'sidepanel.html'),
           options: resolve(rootDir, 'options.html'),
-          popup: resolve(rootDir, 'popup.html'),
           'service-worker': resolve(rootDir, 'src/background/service-worker.ts'),
         },
         output: {
