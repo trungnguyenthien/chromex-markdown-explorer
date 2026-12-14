@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChromeX Markdown Explorer — Options</title>
+  <title>Markdown Explorer — Options</title>
 </head>
 <body>
   <header class="office-opt-bar">
     <div class="office-opt-bar-inner">
       <div class="options-title">
         <span class="office-app-badge" aria-hidden="true">M</span>
-        <h1>ChromeX Markdown Explorer — Settings</h1>
+        <h1>Markdown Explorer — Settings</h1>
       </div>
       <div class="header-actions">
         <button id="btn-open-explorer" class="opt-header-btn" type="button">Open Explorer Workspace</button>
@@ -19,19 +19,14 @@
   </header>
 
   <div class="options-container">
-
-    <nav class="tab-nav">
-      <button id="tab-btn-settings" class="tab-btn active" type="button">Theme, Compiler & Content</button>
-      <button id="tab-btn-access" class="tab-btn" type="button">File Access & Site Access</button>
-    </nav>
-
-    <!-- Tab 1: Theme, Compiler, Content, Explorer -->
-    <section id="panel-settings" class="tab-panel">
-      <div class="settings-grid">
-        <div>
-          <h2 class="section-heading">Theme</h2>
-          <div class="card">
-            <div class="form-row">
+    <!-- Single Unified Settings Page -->
+    <section id="panel-settings" class="settings-page">
+      <!-- Full Row 1: Theme (4 horizontal options) -->
+      <div class="settings-section">
+        <h2 class="section-heading">Theme</h2>
+        <div class="card">
+          <div class="theme-options-grid">
+            <div class="theme-field">
               <label class="form-label" for="sel-content-theme">Content Theme</label>
               <select id="sel-content-theme" class="opt-select">
                 <option value="GITHUB">GITHUB</option>
@@ -43,7 +38,7 @@
                 <option value="MINIMAL">MINIMAL</option>
               </select>
             </div>
-            <div class="form-row">
+            <div class="theme-field">
               <label class="form-label" for="sel-content-width">Content Width</label>
               <select id="sel-content-width" class="opt-select">
                 <option value="SMALL">SMALL</option>
@@ -52,7 +47,7 @@
                 <option value="FULL">FULL</option>
               </select>
             </div>
-            <div class="form-row">
+            <div class="theme-field">
               <label class="form-label" for="sel-extension-icon">Extension Icon</label>
               <select id="sel-extension-icon" class="opt-select">
                 <option value="DEFAULT">DEFAULT</option>
@@ -60,7 +55,7 @@
                 <option value="LIGHT">LIGHT</option>
               </select>
             </div>
-            <div class="form-row">
+            <div class="theme-field">
               <label class="form-label" for="sel-ui-theme">UI Theme</label>
               <select id="sel-ui-theme" class="opt-select">
                 <option value="LIGHT">LIGHT</option>
@@ -70,30 +65,10 @@
             </div>
           </div>
         </div>
-
-        <div>
-          <h2 class="section-heading">Compiler</h2>
-          <div class="card">
-            <select id="sel-compiler-engine" class="opt-select compiler-select" aria-label="Markdown compiler">
-              <option value="MARKDOWN-IT">MARKDOWN-IT</option>
-            </select>
-            <div id="compiler-options-list" class="toggle-scroll-list"></div>
-          </div>
-        </div>
-
-        <div>
-          <h2 class="section-heading">Content</h2>
-          <div class="card">
-            <div id="content-options-list" class="toggle-list"></div>
-            <div class="plantuml-server-field">
-              <label class="form-label" for="input-plantuml-server">PlantUML Server URL</label>
-              <input id="input-plantuml-server" class="underline-input" type="url" placeholder="https://www.plantuml.com/plantuml" />
-            </div>
-          </div>
-        </div>
       </div>
 
-      <div>
+      <!-- Full Row 2: Explorer Preferences -->
+      <div class="settings-section">
         <h2 class="section-heading">Explorer Preferences</h2>
         <div class="card">
           <div class="form-row">
@@ -124,11 +99,9 @@
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Tab 2: File Access & Site Access -->
-    <section id="panel-access" class="tab-panel" hidden>
-      <div class="access-section">
+      <!-- Full Row 3: File Access -->
+      <div class="settings-section">
         <h2 class="section-heading">File Access</h2>
         <div id="file-access-status" class="status-box warn"></div>
         <div class="card">
@@ -155,7 +128,8 @@
         </div>
       </div>
 
-      <div class="access-section">
+      <!-- Full Row 4: Site Access -->
+      <div class="settings-section">
         <h2 class="section-heading">Site Access</h2>
         <div class="card amber card-spaced">
           <div class="add-site-row">
@@ -169,6 +143,30 @@
           </div>
         </div>
         <div id="site-rules-list"></div>
+      </div>
+
+      <!-- Row 5: Compiler & Content (2 columns) -->
+      <div class="settings-two-col">
+        <div>
+          <h2 class="section-heading">Compiler</h2>
+          <div class="card">
+            <select id="sel-compiler-engine" class="opt-select compiler-select" aria-label="Markdown compiler">
+              <option value="MARKDOWN-IT">MARKDOWN-IT</option>
+            </select>
+            <div id="compiler-options-list" class="toggle-scroll-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-heading">Content</h2>
+          <div class="card">
+            <div id="content-options-list" class="toggle-list"></div>
+            <div class="plantuml-server-field">
+              <label class="form-label" for="input-plantuml-server">PlantUML Server URL</label>
+              <input id="input-plantuml-server" class="underline-input" type="url" placeholder="https://www.plantuml.com/plantuml" />
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </div>

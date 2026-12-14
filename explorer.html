@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChromeX Markdown Explorer</title>
+  <title>Markdown Explorer</title>
 </head>
 <body>
   <div class="app-shell">
@@ -11,7 +11,7 @@
     <header class="office-titlebar">
       <div class="titlebar-left">
         <span class="office-app-badge" aria-hidden="true">M</span>
-        <span class="office-app-title">ChromeX Markdown</span>
+        <span class="office-app-title">Markdown Explorer</span>
       </div>
       <div class="titlebar-center">
         <nav id="breadcrumb" class="breadcrumb">No folder selected</nav>
@@ -123,8 +123,12 @@
 
         <div id="bookmarks-section" class="bookmarks-section">
           <button id="btn-toggle-bookmarks" class="section-toggle" type="button" aria-expanded="true">
-            <span class="section-chevron">▾</span>
             <span>Bookmarked Folders</span>
+            <span class="section-chevron" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                <path d="M5.5 7.75 10 12.25l4.5-4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
           </button>
           <div id="bookmarks-list"></div>
         </div>
@@ -141,7 +145,7 @@
       <main id="main-viewer" class="main-viewer">
         <div id="empty-state" class="empty-state">
           <div class="empty-office-mark">M</div>
-          <h2>ChromeX Markdown Explorer</h2>
+          <h2>Markdown Explorer</h2>
           <p>
             Select a local folder to browse its directory tree and read Markdown files.
             All subdirectories (including folders without Markdown files) remain visible so you can navigate deeper.

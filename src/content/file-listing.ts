@@ -119,7 +119,7 @@ export function enhanceFileListing(
   const subtitle = document.createElement('div');
   subtitle.className = 'chromex-listing-sub';
   subtitle.textContent =
-    'ChromeX Markdown Explorer — Always displays all subdirectories for deeper navigation';
+    'Markdown Explorer — Always displays all subdirectories for deeper navigation';
 
   titleWrap.append(title, subtitle);
 

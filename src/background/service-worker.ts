@@ -61,7 +61,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
       files: ['content.js'],
     });
   } catch (err) {
-    console.warn('Could not inject ChromeX Markdown content script:', err);
+    console.warn('Could not inject Markdown Explorer content script:', err);
   }
 });
 

@@ -128,4 +128,4 @@ function verifyManifestFiles() {
 await buildExtensionPagesAndWorker();
 await buildContentScript();
 verifyManifestFiles();
-console.log('ChromeX Markdown Explorer build succeeded!');
+console.log('Markdown Explorer build succeeded!');

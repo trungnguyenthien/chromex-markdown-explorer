@@ -118,6 +118,7 @@ const bookmarksListEl = document.getElementById('bookmarks-list') as HTMLElement
 const recentListEl = document.getElementById('recent-list') as HTMLElement;
 const treeContainerEl = document.getElementById('tree-container') as HTMLElement;
 const breadcrumbEl = document.getElementById('breadcrumb') as HTMLElement;
+const workspaceEl = document.querySelector<HTMLElement>('.workspace');
 const sidebarLeftEl = document.getElementById('sidebar-left') as HTMLElement;
 const mainViewerEl = document.getElementById('main-viewer') as HTMLElement;
 const emptyStateEl = document.getElementById('empty-state') as HTMLElement;
@@ -199,7 +200,169 @@ async function init(): Promise<void> {
   startAutoreloadLoop();
 }
 
+const EDGE_HOVER_TRIGGER_PX = 18;
+const PEEK_HIDE_DELAY_MS = 180;
+const PEEK_CLOSE_COOLDOWN_MS = 320;
+
+let leftPeekHideTimer: number | null = null;
+let rightPeekHideTimer: number | null = null;
+let leftPeekCooldownUntil = 0;
+let rightPeekCooldownUntil = 0;
+let isPointerInsideLeftPane = false;
+let isPointerInsideRightPane = false;
+
+function closeLeftPeek(withCooldown = false): void {
+  if (leftPeekHideTimer !== null) {
+    window.clearTimeout(leftPeekHideTimer);
+    leftPeekHideTimer = null;
+  }
+  sidebarLeftEl.classList.remove('peek-open');
+  if (withCooldown) {
+    leftPeekCooldownUntil = Date.now() + PEEK_CLOSE_COOLDOWN_MS;
+  }
+}
+
+function closeRightPeek(withCooldown = false): void {
+  if (rightPeekHideTimer !== null) {
+    window.clearTimeout(rightPeekHideTimer);
+    rightPeekHideTimer = null;
+  }
+  sidebarTocEl.classList.remove('peek-open');
+  if (withCooldown) {
+    rightPeekCooldownUntil = Date.now() + PEEK_CLOSE_COOLDOWN_MS;
+  }
+}
+
+function openLeftPeek(): void {
+  if (state.sidebarOpen || Date.now() < leftPeekCooldownUntil) return;
+  if (leftPeekHideTimer !== null) {
+    window.clearTimeout(leftPeekHideTimer);
+    leftPeekHideTimer = null;
+  }
+  sidebarLeftEl.classList.add('peek-open');
+}
+
+function scheduleLeftPeekHide(): void {
+  if (isPointerInsideLeftPane || document.activeElement === searchInput) return;
+  if (leftPeekHideTimer !== null) return;
+  leftPeekHideTimer = window.setTimeout(() => {
+    leftPeekHideTimer = null;
+    if (!isPointerInsideLeftPane && document.activeElement !== searchInput) {
+      closeLeftPeek(false);
+    }
+  }, PEEK_HIDE_DELAY_MS);
+}
+
+function openRightPeek(): void {
+  if (
+    state.tocOpen ||
+    !state.settings.content.toc ||
+    isSidepanel ||
+    Date.now() < rightPeekCooldownUntil
+  ) {
+    return;
+  }
+  if (rightPeekHideTimer !== null) {
+    window.clearTimeout(rightPeekHideTimer);
+    rightPeekHideTimer = null;
+  }
+  sidebarTocEl.classList.add('peek-open');
+  updateTocScrollSpy();
+}
+
+function scheduleRightPeekHide(): void {
+  if (isPointerInsideRightPane) return;
+  if (rightPeekHideTimer !== null) return;
+  rightPeekHideTimer = window.setTimeout(() => {
+    rightPeekHideTimer = null;
+    if (!isPointerInsideRightPane) {
+      closeRightPeek(false);
+    }
+  }, PEEK_HIDE_DELAY_MS);
+}
+
+function initEdgeHoverPeek(): void {
+  workspaceEl?.addEventListener('mousemove', (e) => {
+    const rect = workspaceEl.getBoundingClientRect();
+
+    if (!state.sidebarOpen) {
+      if (e.clientX - rect.left <= EDGE_HOVER_TRIGGER_PX) {
+        openLeftPeek();
+      } else if (
+        sidebarLeftEl.classList.contains('peek-open') &&
+        !sidebarLeftEl.contains(e.target as Node) &&
+        e.clientX > sidebarLeftEl.getBoundingClientRect().right + 8
+      ) {
+        scheduleLeftPeekHide();
+      }
+    }
+
+    if (!state.tocOpen && state.settings.content.toc && !isSidepanel) {
+      if (rect.right - e.clientX <= EDGE_HOVER_TRIGGER_PX) {
+        openRightPeek();
+      } else if (
+        sidebarTocEl.classList.contains('peek-open') &&
+        !sidebarTocEl.contains(e.target as Node) &&
+        e.clientX < sidebarTocEl.getBoundingClientRect().left - 8
+      ) {
+        scheduleRightPeekHide();
+      }
+    }
+  });
+
+  sidebarLeftEl.addEventListener('mouseenter', () => {
+    isPointerInsideLeftPane = true;
+    if (leftPeekHideTimer !== null) {
+      window.clearTimeout(leftPeekHideTimer);
+      leftPeekHideTimer = null;
+    }
+  });
+
+  sidebarLeftEl.addEventListener('mouseleave', () => {
+    isPointerInsideLeftPane = false;
+    if (!state.sidebarOpen && sidebarLeftEl.classList.contains('peek-open')) {
+      scheduleLeftPeekHide();
+    }
+  });
+
+  sidebarTocEl.addEventListener('mouseenter', () => {
+    isPointerInsideRightPane = true;
+    if (rightPeekHideTimer !== null) {
+      window.clearTimeout(rightPeekHideTimer);
+      rightPeekHideTimer = null;
+    }
+  });
+
+  sidebarTocEl.addEventListener('mouseleave', () => {
+    isPointerInsideRightPane = false;
+    if (!state.tocOpen && sidebarTocEl.classList.contains('peek-open')) {
+      scheduleRightPeekHide();
+    }
+  });
+
+  workspaceEl?.addEventListener('mouseleave', () => {
+    if (!state.sidebarOpen && sidebarLeftEl.classList.contains('peek-open')) {
+      scheduleLeftPeekHide();
+    }
+    if (!state.tocOpen && sidebarTocEl.classList.contains('peek-open')) {
+      scheduleRightPeekHide();
+    }
+  });
+
+  searchInput.addEventListener('blur', () => {
+    if (
+      !state.sidebarOpen &&
+      sidebarLeftEl.classList.contains('peek-open') &&
+      !isPointerInsideLeftPane
+    ) {
+      scheduleLeftPeekHide();
+    }
+  });
+}
+
 function bindEvents(): void {
+  initEdgeHoverPeek();
+
   btnToggleSidebar.addEventListener('click', () => {
     state.sidebarOpen = !state.sidebarOpen;
     syncSidebarVisibility();
@@ -212,6 +375,7 @@ function bindEvents(): void {
 
   btnCloseToc?.addEventListener('click', () => {
     state.tocOpen = false;
+    closeRightPeek(true);
     try {
       localStorage.setItem(OUTLINE_OPEN_KEY, 'false');
     } catch {
@@ -258,6 +422,11 @@ function bindEvents(): void {
 
   btnToggleToc.addEventListener('click', () => {
     state.tocOpen = !state.tocOpen;
+    if (!state.tocOpen) {
+      closeRightPeek(true);
+    } else {
+      closeRightPeek(false);
+    }
     try {
       localStorage.setItem(OUTLINE_OPEN_KEY, String(state.tocOpen));
     } catch {
@@ -344,10 +513,6 @@ async function handleSettingsChange(): Promise<void> {
 function setBookmarksCollapsed(collapsed: boolean): void {
   bookmarksSectionEl.classList.toggle('collapsed', collapsed);
   btnToggleBookmarks.setAttribute('aria-expanded', String(!collapsed));
-  const chevron = btnToggleBookmarks.querySelector('.section-chevron');
-  if (chevron) {
-    chevron.textContent = collapsed ? '▸' : '▾';
-  }
 }
 
 function initBookmarksCollapse(): void {
@@ -371,6 +536,7 @@ function initBookmarksCollapse(): void {
 }
 
 function syncSidebarVisibility(): void {
+  closeLeftPeek(!state.sidebarOpen);
   sidebarLeftEl.classList.toggle('collapsed', !state.sidebarOpen);
   btnToggleSidebar.classList.toggle('active', state.sidebarOpen);
 }
@@ -1071,11 +1237,16 @@ function renderBreadcrumb(): void {
 function renderToc(items: TocItem[]): void {
   state.currentToc = items;
   tocListEl.innerHTML = '';
-  const shouldShow = state.tocOpen && state.settings.content.toc && !isSidepanel;
+  const tocFeatureEnabled = state.settings.content.toc && !isSidepanel;
+  const shouldShow = state.tocOpen && tocFeatureEnabled;
+  sidebarTocEl.classList.toggle('toc-disabled', !tocFeatureEnabled);
   sidebarTocEl.classList.toggle('hidden', !shouldShow);
   btnToggleToc.classList.toggle('active', state.tocOpen);
+  if (state.tocOpen || !tocFeatureEnabled) {
+    closeRightPeek(false);
+  }
 
-  if (!shouldShow) return;
+  if (!tocFeatureEnabled) return;
 
   if (items.length === 0) {
     const empty = document.createElement('div');
@@ -1102,7 +1273,12 @@ function renderToc(items: TocItem[]): void {
 }
 
 function updateTocScrollSpy(): void {
-  if (sidebarTocEl.classList.contains('hidden')) return;
+  if (
+    sidebarTocEl.classList.contains('toc-disabled') ||
+    (sidebarTocEl.classList.contains('hidden') && !sidebarTocEl.classList.contains('peek-open'))
+  ) {
+    return;
+  }
   const headings = Array.from(
     viewerContentEl.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]')
   );

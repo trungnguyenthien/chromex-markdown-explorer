@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "ChromeX Markdown Explorer",
+  "name": "Markdown Explorer",
   "version": "1.0.0",
   "description": "Browse local folders (always keeping subdirectories accessible) and view rendered Markdown in Explorer, file://, and web sites.",
   "icons": {
@@ -9,7 +9,7 @@
     "128": "icons/icon-default-128.png"
   },
   "action": {
-    "default_title": "Open ChromeX Markdown Explorer",
+    "default_title": "Open Markdown Explorer",
     "default_icon": {
       "16": "icons/icon-default-16.png",
       "48": "icons/icon-default-48.png",

@@ -79,10 +79,6 @@ const CONTENT_DESCRIPTIONS: Record<ContentToggleKey, string> = {
 let settings: AppSettings;
 
 const toastEl = document.getElementById('toast') as HTMLElement;
-const tabSettingsBtn = document.getElementById('tab-btn-settings') as HTMLButtonElement;
-const tabAccessBtn = document.getElementById('tab-btn-access') as HTMLButtonElement;
-const panelSettings = document.getElementById('panel-settings') as HTMLElement;
-const panelAccess = document.getElementById('panel-access') as HTMLElement;
 const btnOpenExplorer = document.getElementById('btn-open-explorer') as HTMLButtonElement;
 
 // Theme controls
@@ -169,7 +165,7 @@ async function init(): Promise<void> {
   settings = await loadSettings();
   applyUiTheme(settings.theme.uiTheme);
 
-  bindTabs();
+  bindHeaderActions();
   renderThemeSection();
   renderCompilerSection();
   renderContentSection();
@@ -178,18 +174,7 @@ async function init(): Promise<void> {
   renderSiteAccessSection();
 }
 
-function bindTabs(): void {
-  const switchTab = (tab: 'settings' | 'access') => {
-    const isSettings = tab === 'settings';
-    tabSettingsBtn.classList.toggle('active', isSettings);
-    tabAccessBtn.classList.toggle('active', !isSettings);
-    panelSettings.hidden = !isSettings;
-    panelAccess.hidden = isSettings;
-  };
-
-  tabSettingsBtn.addEventListener('click', () => switchTab('settings'));
-  tabAccessBtn.addEventListener('click', () => switchTab('access'));
-
+function bindHeaderActions(): void {
   btnOpenExplorer.addEventListener('click', () => {
     const url =
       typeof chrome !== 'undefined' && chrome.runtime?.getURL
