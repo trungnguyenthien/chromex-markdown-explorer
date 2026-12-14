@@ -39,6 +39,23 @@ const COMPILER_OPTION_KEYS: Array<keyof CompilerOptions> = [
 
 type ContentToggleKey = Exclude<keyof ContentSettings, 'plantumlServer'>;
 
+const COMPILER_DESCRIPTIONS: Record<keyof CompilerOptions, string> = {
+  abbr: 'Expand abbreviations defined with *[ABBR]: text.',
+  attrs: 'Add custom classes or IDs using {.class #id} syntax.',
+  breaks: 'Convert single line breaks into <br> tags.',
+  cjk: 'Collapse soft line breaks between CJK characters.',
+  deflist: 'Support term and definition lists (dl, dt, dd).',
+  footnote: 'Enable footnote references [^1] and bottom notes.',
+  html: 'Allow raw HTML tags in Markdown (sanitized via DOMPurify).',
+  ins: 'Render ++inserted++ text as underlined <ins>.',
+  linkify: 'Automatically turn plain URLs into clickable links.',
+  mark: 'Highlight ==marked== text with <mark>.',
+  sub: 'Render subscript syntax such as H~2~O.',
+  sup: 'Render superscript syntax such as x^2^.',
+  tasklists: 'Render interactive-style [ ] and [x] task checkboxes.',
+  typographer: 'Convert straight quotes and dashes into typographic glyphs.',
+};
+
 const CONTENT_KEYS: ContentToggleKey[] = [
   'autoreload',
   'emoji',
@@ -48,6 +65,16 @@ const CONTENT_KEYS: ContentToggleKey[] = [
   'syntax',
   'toc',
 ];
+
+const CONTENT_DESCRIPTIONS: Record<ContentToggleKey, string> = {
+  autoreload: 'Auto-refresh view when the source file changes on disk.',
+  emoji: 'Convert shortcodes like :rocket: into Unicode emojis.',
+  mathjax: 'Render inline ($...$) and block ($$...$$) LaTeX math.',
+  mermaid: 'Render flowcharts and sequence diagrams in ```mermaid blocks.',
+  plantuml: 'Render UML diagrams in ```plantuml, ```puml, or ```uml blocks.',
+  syntax: 'Apply language syntax highlighting to fenced code blocks.',
+  toc: 'Extract document headings for the Document Outline pane.',
+};
 
 let settings: AppSettings;
 
@@ -94,10 +121,11 @@ function showToast(msg: string): void {
 function createToggleRow(
   labelText: string,
   checked: boolean,
-  onChange: (next: boolean) => Promise<void>
+  onChange: (next: boolean) => Promise<void>,
+  description?: string
 ): HTMLLabelElement {
   const row = document.createElement('label');
-  row.className = 'toggle-row';
+  row.className = description ? 'toggle-row has-desc' : 'toggle-row';
 
   const sw = document.createElement('span');
   sw.className = 'switch';
@@ -112,11 +140,28 @@ function createToggleRow(
   const slider = document.createElement('span');
   slider.className = 'slider';
 
-  const label = document.createElement('span');
-  label.textContent = labelText;
-
   sw.append(input, slider);
-  row.append(sw, label);
+
+  if (description) {
+    const textWrap = document.createElement('span');
+    textWrap.className = 'toggle-text';
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'toggle-title';
+    titleEl.textContent = labelText;
+
+    const descEl = document.createElement('span');
+    descEl.className = 'toggle-desc';
+    descEl.textContent = description;
+
+    textWrap.append(titleEl, descEl);
+    row.append(sw, textWrap);
+  } else {
+    const label = document.createElement('span');
+    label.textContent = labelText;
+    row.append(sw, label);
+  }
+
   return row;
 }
 
@@ -189,11 +234,16 @@ function renderThemeSection(): void {
 function renderCompilerSection(): void {
   compilerListEl.innerHTML = '';
   for (const key of COMPILER_OPTION_KEYS) {
-    const row = createToggleRow(key, settings.compiler.options[key], async (next) => {
-      settings.compiler.options[key] = next;
-      await saveSyncSettings({ compiler: settings.compiler });
-      showToast(`Updated compiler.${key}`);
-    });
+    const row = createToggleRow(
+      key,
+      settings.compiler.options[key],
+      async (next) => {
+        settings.compiler.options[key] = next;
+        await saveSyncSettings({ compiler: settings.compiler });
+        showToast(`Updated compiler.${key}`);
+      },
+      COMPILER_DESCRIPTIONS[key]
+    );
     compilerListEl.appendChild(row);
   }
 }
@@ -201,11 +251,16 @@ function renderCompilerSection(): void {
 function renderContentSection(): void {
   contentListEl.innerHTML = '';
   for (const key of CONTENT_KEYS) {
-    const row = createToggleRow(key, settings.content[key], async (next) => {
-      settings.content[key] = next;
-      await saveSyncSettings({ content: settings.content });
-      showToast(`Updated content.${key}`);
-    });
+    const row = createToggleRow(
+      key,
+      settings.content[key],
+      async (next) => {
+        settings.content[key] = next;
+        await saveSyncSettings({ content: settings.content });
+        showToast(`Updated content.${key}`);
+      },
+      CONTENT_DESCRIPTIONS[key]
+    );
     contentListEl.appendChild(row);
   }
 

@@ -6,6 +6,7 @@ export interface ReadTreeOptions {
   showHiddenFolders: boolean;
   ignoredFolders: string[];
   pathMatchingRegex?: string;
+  parentHidden?: boolean;
 }
 
 export interface DirectoryEntryLike {
@@ -36,12 +37,12 @@ export async function readDirectoryChildren(
 
   for await (const [entryName, handle] of dirHandle.entries()) {
     const name = handle.name || entryName;
-    const isHidden = name.startsWith('.');
+    const entryHidden = name.startsWith('.');
     const childPath = parentPath ? `${parentPath}/${name}` : name;
 
     if (handle.kind === 'directory') {
       const isIgnored = ignoredSet.has(name.toLowerCase());
-      if (!options.showHiddenFolders && (isHidden || isIgnored)) {
+      if (!options.showHiddenFolders && (entryHidden || isIgnored)) {
         continue;
       }
 
@@ -52,14 +53,14 @@ export async function readDirectoryChildren(
         path: childPath,
         kind: 'directory',
         isMarkdown: false,
-        isHidden: isHidden || isIgnored,
+        isHidden: Boolean(options.parentHidden || entryHidden || isIgnored),
         handle: handle as unknown as FileSystemDirectoryHandle,
         childrenLoaded: false,
         expanded: false,
         children: [],
       });
     } else {
-      if (!options.showHiddenFolders && isHidden) {
+      if (!options.showHiddenFolders && entryHidden) {
         continue;
       }
       const isMd = isMarkdownPath(name, regex);
@@ -72,7 +73,7 @@ export async function readDirectoryChildren(
         path: childPath,
         kind: 'file',
         isMarkdown: isMd,
-        isHidden,
+        isHidden: Boolean(options.parentHidden || entryHidden),
         handle: handle as unknown as FileSystemFileHandle,
         childrenLoaded: true,
         expanded: false,

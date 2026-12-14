@@ -2,6 +2,11 @@ import 'katex/dist/katex.min.css';
 import '../shared/themes/markdown-themes.css';
 import './explorer.css';
 
+import bookFileIconUrl from '../shared/assets/book-file-icon.png?inline';
+import folderIconUrl from '../shared/assets/folder-icon.png?inline';
+import hiddenFileIconUrl from '../shared/assets/hidden-file-icon.png?inline';
+import hiddenFolderIconUrl from '../shared/assets/hidden-folder-icon.png?inline';
+
 import {
   attachCodeCopyButtons,
   compileMarkdown,
@@ -56,6 +61,7 @@ interface ExplorerState {
   isRawMode: boolean;
   searchQuery: string;
   tocOpen: boolean;
+  currentToc: TocItem[];
   sidebarOpen: boolean;
   lastModified: number;
   lastSize: number;
@@ -70,12 +76,18 @@ if (isSidepanel) {
 
 const SESSION_STORAGE_KEY = 'chromex-md-explorer-session';
 const BOOKMARKS_COLLAPSED_KEY = 'chromex-md-bookmarks-collapsed';
+const OUTLINE_OPEN_KEY = 'chromex-md-outline-open';
 
-function createFolderIconSvg(expanded = false): string {
-  if (expanded) {
-    return `<svg class="folder-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.5a1.5 1.5 0 0 1 1.1.48L9.8 5.8h5.7A1.5 1.5 0 0 1 17 7.3V9H4.8a1.5 1.5 0 0 0-1.45 1.12L2.5 13.5v-8Z" fill="var(--folder-fill)" stroke="var(--folder-stroke)" stroke-width="1.15"/><path d="M3.2 9.8A1.2 1.2 0 0 1 4.35 8.9h13.15a1 1 0 0 1 .97 1.24l-1.2 5a1.3 1.3 0 0 1-1.26.96H3.4a1 1 0 0 1-.97-1.24l.77-5.06Z" fill="var(--folder-fill)" stroke="var(--folder-stroke)" stroke-width="1.15"/></svg>`;
-  }
-  return `<svg class="folder-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.5a1.5 1.5 0 0 1 1.1.48L9.8 5.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5v-9Z" fill="var(--folder-fill)" stroke="var(--folder-stroke)" stroke-width="1.15"/></svg>`;
+function createFolderIconHtml(isHidden = false): string {
+  const src = isHidden ? hiddenFolderIconUrl : folderIconUrl;
+  const extraClass = isHidden ? ' hidden-icon-img' : '';
+  return `<img class="tree-icon-img folder-icon-img${extraClass}" src="${src}" alt="" aria-hidden="true" />`;
+}
+
+function createFileIconHtml(isHidden = false): string {
+  const src = isHidden ? hiddenFileIconUrl : bookFileIconUrl;
+  const extraClass = isHidden ? ' hidden-icon-img' : '';
+  return `<img class="tree-icon-img file-icon-img${extraClass}" src="${src}" alt="" aria-hidden="true" />`;
 }
 
 const assetResolver = new AssetResolver();
@@ -94,6 +106,8 @@ const btnCopyMd = document.getElementById('btn-copy-md') as HTMLButtonElement;
 const btnCopyPath = document.getElementById('btn-copy-path') as HTMLButtonElement;
 const btnExportPdf = document.getElementById('btn-export-pdf') as HTMLButtonElement;
 const btnToggleToc = document.getElementById('btn-toggle-toc') as HTMLButtonElement;
+const btnCloseNav = document.getElementById('btn-close-nav');
+const btnCloseToc = document.getElementById('btn-close-toc');
 const btnOptions = document.getElementById('btn-options') as HTMLButtonElement;
 const bookmarksSectionEl = document.getElementById('bookmarks-section') as HTMLElement;
 const btnToggleBookmarks = document.getElementById('btn-toggle-bookmarks') as HTMLButtonElement;
@@ -140,6 +154,17 @@ function getActivePathRegex(): string {
   return state.settings.origins['file://']?.pathMatchingRegex ?? DEFAULT_PATH_REGEX;
 }
 
+function loadInitialOutlineOpen(defaultOpen: boolean): boolean {
+  try {
+    const saved = localStorage.getItem(OUTLINE_OPEN_KEY);
+    if (saved === 'true') return true;
+    if (saved === 'false') return false;
+  } catch {
+    // Ignore storage errors
+  }
+  return defaultOpen;
+}
+
 async function init(): Promise<void> {
   const settings = await loadSettings();
   applyUiTheme(settings.theme.uiTheme);
@@ -154,7 +179,8 @@ async function init(): Promise<void> {
     rawSource: '',
     isRawMode: false,
     searchQuery: '',
-    tocOpen: settings.content.toc && !isSidepanel,
+    tocOpen: settings.content.toc && !isSidepanel && loadInitialOutlineOpen(true),
+    currentToc: [],
     sidebarOpen: true,
     lastModified: 0,
     lastSize: 0,
@@ -177,6 +203,21 @@ function bindEvents(): void {
   btnToggleSidebar.addEventListener('click', () => {
     state.sidebarOpen = !state.sidebarOpen;
     syncSidebarVisibility();
+  });
+
+  btnCloseNav?.addEventListener('click', () => {
+    state.sidebarOpen = false;
+    syncSidebarVisibility();
+  });
+
+  btnCloseToc?.addEventListener('click', () => {
+    state.tocOpen = false;
+    try {
+      localStorage.setItem(OUTLINE_OPEN_KEY, 'false');
+    } catch {
+      // Ignore storage errors
+    }
+    renderToc(state.currentToc);
   });
 
   btnOpenFolder.addEventListener('click', () => void pickAndOpenFolder());
@@ -217,8 +258,13 @@ function bindEvents(): void {
 
   btnToggleToc.addEventListener('click', () => {
     state.tocOpen = !state.tocOpen;
-    btnToggleToc.classList.toggle('active', state.tocOpen);
-    sidebarTocEl.classList.toggle('hidden', !state.tocOpen);
+    try {
+      localStorage.setItem(OUTLINE_OPEN_KEY, String(state.tocOpen));
+    } catch {
+      // Ignore storage errors
+    }
+    renderToc(state.currentToc);
+    updateTocScrollSpy();
   });
 
   btnOptions.addEventListener('click', () => {
@@ -417,6 +463,7 @@ async function restoreExpandedPaths(paths: string[]): Promise<void> {
             showHiddenFolders: state.settings.explorer.showHiddenFolders,
             ignoredFolders: state.settings.explorer.ignoredFolders,
             pathMatchingRegex: getActivePathRegex(),
+            parentHidden: match.isHidden,
           }
         );
         match.childrenLoaded = true;
@@ -613,7 +660,11 @@ async function renderBookmarkedFolders(): Promise<void> {
 
     const label = document.createElement('span');
     label.className = 'bookmark-item-name';
-    label.textContent = `★ ${item.label ?? item.name}`;
+    label.innerHTML = createFolderIconHtml();
+    const bmNameSpan = document.createElement('span');
+    bmNameSpan.className = 'recent-item-text';
+    bmNameSpan.textContent = item.label ?? item.name;
+    label.appendChild(bmNameSpan);
     label.addEventListener('click', () => void loadRootFolder(item.handle));
 
     const del = document.createElement('button');
@@ -634,11 +685,18 @@ async function renderBookmarkedFolders(): Promise<void> {
 
 async function reloadCurrentTree(): Promise<void> {
   if (!state.rootHandle) return;
+  const rootName = state.rootHandle.name;
+  const rootHidden =
+    rootName.startsWith('.') ||
+    state.settings.explorer.ignoredFolders.some(
+      (folder) => folder.toLowerCase() === rootName.toLowerCase()
+    );
   state.rootNodes = await readDirectoryChildren(state.rootHandle, '', {
     showNonMarkdownFiles: state.settings.explorer.showNonMarkdownFiles,
     showHiddenFolders: state.settings.explorer.showHiddenFolders,
     ignoredFolders: state.settings.explorer.ignoredFolders,
     pathMatchingRegex: getActivePathRegex(),
+    parentHidden: rootHidden,
   });
   renderTree();
 }
@@ -667,7 +725,7 @@ async function renderRecentFolders(): Promise<void> {
 
     const label = document.createElement('span');
     label.className = 'recent-item-name';
-    label.innerHTML = createFolderIconSvg(false);
+    label.innerHTML = createFolderIconHtml();
     const nameSpan = document.createElement('span');
     nameSpan.className = 'recent-item-text';
     nameSpan.textContent = item.name;
@@ -729,11 +787,13 @@ function renderTree(): void {
   renderTreeNodes(visibleNodes, 0);
 }
 
-function renderTreeNodes(nodes: TreeNode[], depth: number): void {
+function renderTreeNodes(nodes: TreeNode[], depth: number, parentHidden = false): void {
   for (const node of nodes) {
+    const isNodeHidden = parentHidden || node.isHidden;
     const row = document.createElement('div');
     row.className = 'tree-row';
     if (node.kind === 'file' && !node.isMarkdown) row.classList.add('non-md');
+    if (isNodeHidden) row.classList.add('hidden-entry');
     if (state.selectedPath === node.path) row.classList.add('selected');
     row.style.paddingLeft = `${8 + depth * 14}px`;
     row.title = node.path;
@@ -746,9 +806,9 @@ function renderTreeNodes(nodes: TreeNode[], depth: number): void {
     const icon = document.createElement('span');
     icon.className = 'tree-icon';
     if (node.kind === 'directory') {
-      icon.innerHTML = createFolderIconSvg(node.expanded);
+      icon.innerHTML = createFolderIconHtml(isNodeHidden);
     } else {
-      icon.textContent = node.isMarkdown ? '📝' : '📄';
+      icon.innerHTML = createFileIconHtml(isNodeHidden);
     }
 
     const nameEl = document.createElement('span');
@@ -811,7 +871,7 @@ function renderTreeNodes(nodes: TreeNode[], depth: number): void {
           : 'No Markdown files (enable "Show non-markdown files" to view other files)';
         treeContainerEl.appendChild(emptyHint);
       } else {
-        renderTreeNodes(node.children, depth + 1);
+        renderTreeNodes(node.children, depth + 1, isNodeHidden);
       }
     }
   }
@@ -829,6 +889,7 @@ async function handleNodeClick(node: TreeNode): Promise<void> {
           showHiddenFolders: state.settings.explorer.showHiddenFolders,
           ignoredFolders: state.settings.explorer.ignoredFolders,
           pathMatchingRegex: getActivePathRegex(),
+          parentHidden: node.isHidden,
         }
       );
       node.childrenLoaded = true;
@@ -909,6 +970,7 @@ async function expandTreeToPath(targetPath: string): Promise<void> {
           showHiddenFolders: state.settings.explorer.showHiddenFolders,
           ignoredFolders: state.settings.explorer.ignoredFolders,
           pathMatchingRegex: getActivePathRegex(),
+          parentHidden: dirNode.isHidden,
         }
       );
       dirNode.childrenLoaded = true;
@@ -1007,6 +1069,7 @@ function renderBreadcrumb(): void {
 }
 
 function renderToc(items: TocItem[]): void {
+  state.currentToc = items;
   tocListEl.innerHTML = '';
   const shouldShow = state.tocOpen && state.settings.content.toc && !isSidepanel;
   sidebarTocEl.classList.toggle('hidden', !shouldShow);

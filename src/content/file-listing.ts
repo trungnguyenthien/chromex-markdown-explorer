@@ -1,3 +1,7 @@
+import bookFileIconUrl from '../shared/assets/book-file-icon.png?inline';
+import folderIconUrl from '../shared/assets/folder-icon.png?inline';
+import hiddenFileIconUrl from '../shared/assets/hidden-file-icon.png?inline';
+import hiddenFolderIconUrl from '../shared/assets/hidden-folder-icon.png?inline';
 import { isMarkdownPath } from '../shared/settings';
 
 export interface ListingEntry {
@@ -95,6 +99,7 @@ export function enhanceFileListing(
   let query = '';
 
   const currentPath = decodeURIComponent(location.pathname);
+  const insideHiddenDir = currentPath.split('/').some((seg) => seg.startsWith('.'));
 
   document.body.innerHTML = '';
   document.body.className = 'chromex-listing-body';
@@ -195,13 +200,19 @@ export function enhanceFileListing(
       row.className = `chromex-listing-row ${entry.isDir ? 'dir' : entry.isMarkdown ? 'md' : 'other'}`;
       row.href = entry.href;
 
+      const isHidden = insideHiddenDir || entry.name.startsWith('.');
+      const iconSrc = entry.isDir
+        ? isHidden
+          ? hiddenFolderIconUrl
+          : folderIconUrl
+        : isHidden
+          ? hiddenFileIconUrl
+          : bookFileIconUrl;
+      const hiddenClass = isHidden ? ' hidden-icon-img' : '';
+
       const icon = document.createElement('span');
       icon.className = 'icon';
-      if (entry.isDir) {
-        icon.innerHTML = `<svg width="15" height="15" viewBox="0 0 20 20" fill="none" style="vertical-align:middle" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.5a1.5 1.5 0 0 1 1.1.48L9.8 5.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5v-9Z" fill="#8EC5FC" stroke="#4A90E2" stroke-width="1.15"/></svg>`;
-      } else {
-        icon.textContent = entry.isMarkdown ? '📝' : '📄';
-      }
+      icon.innerHTML = `<img class="chromex-listing-icon-img${hiddenClass}" src="${iconSrc}" alt="" aria-hidden="true" />`;
 
       const name = document.createElement('span');
       name.className = 'name';

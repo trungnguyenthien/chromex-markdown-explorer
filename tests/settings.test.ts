@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import themesCss from '../src/shared/themes/markdown-themes.css?raw';
 import {
   createOriginRule,
   DEFAULT_SETTINGS,
+  isDarkContentTheme,
   isMarkdownPath,
   matchOriginRule,
   normalizeOriginPattern,
@@ -69,5 +71,27 @@ describe('settings helpers', () => {
         rule,
       })
     ).toBe(false);
+  });
+
+  it('maps light and dark syntax palettes consistently to every ContentTheme', () => {
+    const lightThemes = ['GITHUB', 'SOLARIZED-LIGHT', 'VSCODE-LIGHT', 'MINIMAL'] as const;
+    const darkThemes = ['GITHUB-DARK', 'SOLARIZED-DARK', 'VSCODE-DARK'] as const;
+
+    for (const theme of lightThemes) {
+      expect(isDarkContentTheme(theme)).toBe(false);
+    }
+    for (const theme of darkThemes) {
+      expect(isDarkContentTheme(theme)).toBe(true);
+    }
+
+    for (const theme of [...lightThemes, ...darkThemes]) {
+      const selector = `.chromex-md-body[data-md-theme="${theme}"]`;
+      const idx = themesCss.indexOf(selector);
+      expect(idx).toBeGreaterThan(-1);
+      const block = themesCss.slice(idx, themesCss.indexOf('}', idx));
+      expect(block).toContain('--hljs-bg:');
+      expect(block).toContain('--hljs-fg:');
+      expect(block).toContain(isDarkContentTheme(theme) ? 'color-scheme: dark;' : 'color-scheme: light;');
+    }
   });
 });

@@ -62,3 +62,8 @@ interface FileSystemDirectoryHandle {
   entries(): AsyncIterableIterator<[string, FileSystemHandle]>;
 }
 
+declare module '*.css?raw' {
+  const content: string;
+  export default content;
+}
+

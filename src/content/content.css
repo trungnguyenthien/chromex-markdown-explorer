@@ -262,6 +262,27 @@ body.chromex-listing-body {
   color: #64748b;
 }
 
+.chromex-listing-icon-img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.chromex-listing-row.other .chromex-listing-icon-img {
+  opacity: 0.6;
+}
+
+.chromex-listing-icon-img.hidden-icon-img {
+  opacity: 0.72;
+}
+
+.chromex-dark-bg .chromex-listing-icon-img.hidden-icon-img {
+  filter: invert(1);
+  opacity: 0.78;
+}
+
 .chromex-listing-row .name {
   flex: 1;
   overflow: hidden;
@@ -299,11 +320,35 @@ body.chromex-listing-body {
 }
 
 @media print {
+  * {
+    scrollbar-width: none !important;
+  }
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
   .chromex-toolbar,
   .chromex-toc-aside {
     display: none !important;
   }
-  .chromex-viewer-layout {
+  html,
+  body,
+  .chromex-viewer-layout,
+  .chromex-viewer-main {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
     padding: 0 !important;
+    margin: 0 !important;
+  }
+  .chromex-md-body {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
   }
 }

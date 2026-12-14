@@ -10,6 +10,15 @@ export interface PdfExportOptions {
   marginMm: number;
 }
 
+export interface AvoidBreakRange {
+  top: number;
+  bottom: number;
+  keepWithNext?: boolean;
+}
+
+const AVOID_BREAK_SELECTOR =
+  'h1, h2, h3, h4, h5, h6, tr, pre, blockquote, .mermaid-block, .plantuml-block, .chromex-math-block, img, p, li';
+
 function parseRgbColor(colorStr: string): [number, number, number] {
   const match = colorStr.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
   if (!match) return [255, 255, 255];
@@ -23,6 +32,209 @@ function sanitizePdfFileName(rawName: string): string {
   return clean.toLowerCase().endsWith('.pdf') ? clean : `${clean}.pdf`;
 }
 
+/**
+ * Collect vertical bounding boxes (scaled to canvas coordinates) for elements
+ * that should not be sliced across PDF page boundaries.
+ */
+export function collectAvoidBreakRanges(element: HTMLElement, scaleY: number): AvoidBreakRange[] {
+  const rootRect = element.getBoundingClientRect();
+  const ranges: AvoidBreakRange[] = [];
+
+  for (const node of element.querySelectorAll<HTMLElement>(AVOID_BREAK_SELECTOR)) {
+    const rect = node.getBoundingClientRect();
+    if (rect.height <= 0) continue;
+
+    const top = (rect.top - rootRect.top) * scaleY;
+    const bottom = (rect.bottom - rootRect.top) * scaleY;
+    if (bottom <= top) continue;
+
+    ranges.push({
+      top,
+      bottom,
+      keepWithNext: /^H[1-6]$/.test(node.tagName),
+    });
+  }
+
+  return ranges;
+}
+
+/**
+ * Scan upward from targetY to minY for a clean horizontal cut line that avoids slicing text.
+ */
+export function findWhitespaceCutRow(
+  canvas: HTMLCanvasElement,
+  targetY: number,
+  minY: number,
+  bgRgb: [number, number, number]
+): number {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx || canvas.width <= 0 || canvas.height <= 0) {
+    return targetY;
+  }
+
+  const searchTop = Math.max(1, Math.min(canvas.height - 1, Math.floor(minY)));
+  const searchBottom = Math.max(searchTop, Math.min(canvas.height - 1, Math.floor(targetY)));
+  const bandHeight = searchBottom - searchTop + 1;
+
+  const { data } = ctx.getImageData(0, searchTop, canvas.width, bandHeight);
+  const startX = Math.floor(canvas.width * 0.02);
+  const endX = Math.max(startX + 1, Math.ceil(canvas.width * 0.98));
+  const stepX = 2;
+  const [bgR, bgG, bgB] = bgRgb;
+
+  let minTransitions = Number.POSITIVE_INFINITY;
+  let bestRunBottom = searchBottom;
+  let bestRunTop = searchBottom;
+  let currentRunBottom = -1;
+
+  for (let y = searchBottom; y >= searchTop; y--) {
+    const rowOffset = (y - searchTop) * canvas.width * 4;
+    let samples = 0;
+    let bgMismatches = 0;
+    let transitions = 0;
+    let prevR = data[rowOffset + startX * 4];
+    let prevG = data[rowOffset + startX * 4 + 1];
+    let prevB = data[rowOffset + startX * 4 + 2];
+
+    for (let x = startX; x < endX; x += stepX) {
+      const idx = rowOffset + x * 4;
+      const pr = data[idx];
+      const pg = data[idx + 1];
+      const pb = data[idx + 2];
+
+      samples++;
+      if (Math.abs(pr - bgR) > 14 || Math.abs(pg - bgG) > 14 || Math.abs(pb - bgB) > 14) {
+        bgMismatches++;
+      }
+
+      if (Math.abs(pr - prevR) + Math.abs(pg - prevG) + Math.abs(pb - prevB) > 30) {
+        transitions++;
+      }
+      prevR = pr;
+      prevG = pg;
+      prevB = pb;
+    }
+
+    if (samples > 0 && bgMismatches <= Math.floor(samples * 0.015)) {
+      return y;
+    }
+
+    if (transitions < minTransitions) {
+      minTransitions = transitions;
+      bestRunBottom = y;
+      bestRunTop = y;
+      currentRunBottom = y;
+    } else if (transitions === minTransitions) {
+      if (currentRunBottom >= 0 && y === bestRunTop - 1) {
+        bestRunTop = y;
+      } else if (currentRunBottom < 0) {
+        // Ignore separated earlier runs; prefer the contiguous run closest to searchBottom
+      }
+    } else if (currentRunBottom >= 0) {
+      currentRunBottom = -1;
+    }
+  }
+
+  return Math.floor((bestRunTop + bestRunBottom) / 2);
+}
+
+/**
+ * Compute a safe page bottom cut Y that keeps table rows, headings, code blocks,
+ * paragraphs, and diagrams intact across page boundaries.
+ */
+export function computeSmartPageCutY(params: {
+  startY: number;
+  maxPageHeightPx: number;
+  totalHeightPx: number;
+  avoidRanges: AvoidBreakRange[];
+  fallbackWhitespaceCut?: (minY: number, maxEndY: number) => number;
+}): number {
+  const { startY, maxPageHeightPx, totalHeightPx, avoidRanges, fallbackWhitespaceCut } = params;
+  const idealEndY = Math.min(totalHeightPx, startY + maxPageHeightPx);
+  if (idealEndY >= totalHeightPx) {
+    return totalHeightPx;
+  }
+
+  const minForwardProgressPx = Math.max(8, Math.floor(maxPageHeightPx * 0.15));
+  const oversizedHeightThreshold = maxPageHeightPx * 0.92;
+  const orphanHeadingMarginPx = Math.min(80, Math.floor(maxPageHeightPx * 0.12));
+
+  let candidateCutY = idealEndY;
+  let adjustedByBlock = false;
+
+  for (let pass = 0; pass < 5; pass++) {
+    let earliestStraddleTop: number | null = null;
+
+    for (const range of avoidRanges) {
+      const rangeHeight = range.bottom - range.top;
+      if (rangeHeight > oversizedHeightThreshold) {
+        continue;
+      }
+      if (
+        range.top < candidateCutY &&
+        range.bottom > candidateCutY &&
+        range.top > startY + minForwardProgressPx
+      ) {
+        if (earliestStraddleTop === null || range.top < earliestStraddleTop) {
+          earliestStraddleTop = range.top;
+        }
+      }
+    }
+
+    let nextCutY = candidateCutY;
+    if (earliestStraddleTop !== null) {
+      nextCutY = Math.max(startY + 1, Math.floor(earliestStraddleTop) - 1);
+      adjustedByBlock = true;
+    }
+
+    // Avoid leaving a heading orphaned right above the page break
+    let pulledHeadingTop: number | null = null;
+    for (const range of avoidRanges) {
+      if (!range.keepWithNext) continue;
+      if (
+        range.bottom <= nextCutY &&
+        nextCutY - range.bottom < orphanHeadingMarginPx &&
+        range.top > startY + minForwardProgressPx
+      ) {
+        if (pulledHeadingTop === null || range.top < pulledHeadingTop) {
+          pulledHeadingTop = range.top;
+        }
+      }
+    }
+
+    if (pulledHeadingTop !== null) {
+      nextCutY = Math.max(startY + 1, Math.floor(pulledHeadingTop) - 1);
+      adjustedByBlock = true;
+    }
+
+    if (nextCutY === candidateCutY) {
+      break;
+    }
+    candidateCutY = nextCutY;
+  }
+
+  const hitsOversizedBlock = avoidRanges.some(
+    (range) =>
+      range.bottom - range.top > oversizedHeightThreshold &&
+      range.top < candidateCutY &&
+      range.bottom > candidateCutY
+  );
+
+  if ((!adjustedByBlock || hitsOversizedBlock) && fallbackWhitespaceCut) {
+    const searchWindow = Math.floor(maxPageHeightPx * 0.22);
+    const minSearchY = Math.max(
+      startY + Math.floor(maxPageHeightPx * 0.5),
+      candidateCutY - searchWindow
+    );
+    const scannedY = fallbackWhitespaceCut(minSearchY, candidateCutY);
+    if (scannedY > startY && scannedY <= candidateCutY) {
+      return scannedY;
+    }
+  }
+
+  return Math.max(startY + 1, Math.min(idealEndY, candidateCutY));
+}
+
 export async function exportElementToPdf(
   element: HTMLElement,
   fileName: string,
@@ -32,32 +244,50 @@ export async function exportElementToPdf(
     await document.fonts.ready;
   }
 
-  const computedBg = getComputedStyle(element).backgroundColor || '#ffffff';
-  const [r, g, b] = parseRgbColor(computedBg);
-  const captureWidth = Math.max(element.scrollWidth, element.offsetWidth);
-  const captureHeight = Math.max(element.scrollHeight, element.offsetHeight);
-
-  const captureOptions = {
-    pixelRatio: 2,
-    backgroundColor: computedBg,
-    width: captureWidth,
-    height: captureHeight,
-    style: {
-      margin: '0',
-      boxShadow: 'none',
-      maxWidth: 'none',
-      width: `${captureWidth}px`,
-    },
-    filter: (node: HTMLElement) =>
-      !(node instanceof HTMLElement && node.classList.contains('chromex-code-copy')),
-  };
-
+  element.classList.add('chromex-pdf-capturing');
   let canvas: HTMLCanvasElement;
+  let avoidRanges: AvoidBreakRange[] = [];
+  let r = 255;
+  let g = 255;
+  let b = 255;
+
   try {
-    canvas = await toCanvas(element, captureOptions);
-  } catch {
-    // Fallback when cross-origin stylesheets prevent reading @font-face rules
-    canvas = await toCanvas(element, { ...captureOptions, skipFonts: true });
+    const computedBg = getComputedStyle(element).backgroundColor || '#ffffff';
+    [r, g, b] = parseRgbColor(computedBg);
+
+    const captureWidth = Math.max(element.scrollWidth, element.offsetWidth);
+    const captureHeight = Math.max(element.scrollHeight, element.offsetHeight);
+    const scaleFactor = 2;
+
+    avoidRanges = collectAvoidBreakRanges(element, scaleFactor);
+
+    const captureOptions = {
+      pixelRatio: scaleFactor,
+      backgroundColor: computedBg,
+      width: captureWidth,
+      height: captureHeight,
+      style: {
+        margin: '0',
+        boxShadow: 'none',
+        maxWidth: 'none',
+        width: `${captureWidth}px`,
+      },
+      filter: (node: HTMLElement) =>
+        !(node instanceof HTMLElement && node.classList.contains('chromex-code-copy')),
+    };
+
+    try {
+      canvas = await toCanvas(element, captureOptions);
+    } catch {
+      // Fallback when cross-origin stylesheets prevent reading @font-face rules
+      canvas = await toCanvas(element, { ...captureOptions, skipFonts: true });
+    }
+
+    if (captureHeight > 0 && Math.abs(canvas.height - captureHeight * scaleFactor) > 4) {
+      avoidRanges = collectAvoidBreakRanges(element, canvas.height / captureHeight);
+    }
+  } finally {
+    element.classList.remove('chromex-pdf-capturing');
   }
 
   const pdf = new jsPDF({
@@ -76,11 +306,31 @@ export async function exportElementToPdf(
   const mmPerPx = printableWidth / canvas.width;
   const sliceMaxPx = Math.max(1, Math.floor(printableHeight / mmPerPx));
 
+  let readbackCanvas: HTMLCanvasElement | null = null;
+  const getReadbackCanvas = (): HTMLCanvasElement => {
+    if (!readbackCanvas) {
+      readbackCanvas = document.createElement('canvas');
+      readbackCanvas.width = canvas.width;
+      readbackCanvas.height = canvas.height;
+      const rctx = readbackCanvas.getContext('2d', { willReadFrequently: true });
+      rctx?.drawImage(canvas, 0, 0);
+    }
+    return readbackCanvas;
+  };
+
   let offsetY = 0;
   let pageIndex = 0;
 
   while (offsetY < canvas.height) {
-    const sliceHeightPx = Math.min(sliceMaxPx, canvas.height - offsetY);
+    const nextCutY = computeSmartPageCutY({
+      startY: offsetY,
+      maxPageHeightPx: sliceMaxPx,
+      totalHeightPx: canvas.height,
+      avoidRanges,
+      fallbackWhitespaceCut: (minY, maxEndY) =>
+        findWhitespaceCutRow(getReadbackCanvas(), maxEndY, minY, [r, g, b]),
+    });
+    const sliceHeightPx = Math.max(1, Math.min(sliceMaxPx, nextCutY - offsetY));
     const pageCanvas = document.createElement('canvas');
     pageCanvas.width = canvas.width;
     pageCanvas.height = sliceHeightPx;

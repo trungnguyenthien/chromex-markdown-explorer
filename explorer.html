@@ -56,12 +56,6 @@
             </svg>
             <span class="ribbon-label">Raw</span>
           </button>
-          <button id="btn-toggle-toc" class="ribbon-btn" type="button" title="Toggle Outline (TOC)">
-            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M4 5.5h12M4 10h9M4 14.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <span class="ribbon-label">Outline</span>
-          </button>
         </div>
 
         <span class="ribbon-divider" aria-hidden="true"></span>
@@ -88,15 +82,33 @@
             <span class="ribbon-label">Export PDF</span>
           </button>
         </div>
+
+        <div class="ribbon-group ribbon-group-right">
+          <button id="btn-toggle-toc" class="ribbon-btn" type="button" title="Toggle Outline (TOC)">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 5.5h12M4 10h9M4 14.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span class="ribbon-label">Outline</span>
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="workspace">
       <!-- 1/5 Left Navigation Pane -->
       <aside id="sidebar-left" class="sidebar-left">
-        <div class="pane-header">Navigation</div>
+        <div class="pane-header">
+          <span>Navigation</span>
+          <button id="btn-close-nav" class="pane-close-btn" type="button" title="Close Navigation Pane" aria-label="Close Navigation Pane">✕</button>
+        </div>
         <div class="sidebar-controls">
-          <input id="tree-search" class="search-input" type="search" placeholder="Search files or folders..." />
+          <div class="office-search-box">
+            <svg class="office-search-icon" width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.75" stroke="currentColor" stroke-width="1.6"/>
+              <path d="m13.3 13.3 3.7 3.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <input id="tree-search" class="search-input" type="search" placeholder="Search document tree..." />
+          </div>
           <div class="filter-toggles">
             <label class="filter-toggle">
               <input id="chk-show-non-md" type="checkbox" />
@@ -141,7 +153,10 @@
 
       <!-- 1/5 Right Outline (TOC) Pane -->
       <aside id="sidebar-toc" class="sidebar-toc hidden">
-        <div class="pane-header">Document Outline</div>
+        <div class="pane-header">
+          <span>Document Outline</span>
+          <button id="btn-close-toc" class="pane-close-btn" type="button" title="Close Document Outline" aria-label="Close Document Outline">✕</button>
+        </div>
         <nav id="toc-list" class="toc-list"></nav>
       </aside>
     </div>

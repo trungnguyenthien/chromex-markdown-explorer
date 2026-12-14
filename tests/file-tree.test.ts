@@ -149,4 +149,22 @@ describe('file-tree directory navigation rules', () => {
       'docs/sub/chap2.md'
     );
   });
+
+  it('propagates isHidden to all child directories and files inside a hidden folder', async () => {
+    const nestedDir = makeMockDir('docs', [{ kind: 'file', name: 'readme.md' }]);
+    const hiddenRoot = makeMockDir('.agents', [
+      nestedDir,
+      { kind: 'file', name: 'guide.md' },
+    ]);
+
+    const children = await readDirectoryChildren(hiddenRoot, '.agents', {
+      showNonMarkdownFiles: false,
+      showHiddenFolders: true,
+      ignoredFolders: ['.git'],
+      parentHidden: true,
+    });
+
+    expect(children.map((n) => n.name)).toEqual(['docs', 'guide.md']);
+    expect(children.every((n) => n.isHidden)).toBe(true);
+  });
 });

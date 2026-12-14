@@ -82,7 +82,7 @@ body {
 
 .office-opt-bar-inner {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1240px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -135,7 +135,7 @@ body {
 }
 
 .options-container {
-  max-width: 1100px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 20px 24px 0;
 }
@@ -194,13 +194,13 @@ body {
 /* 3-Column Fluent Settings Grid */
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, minmax(260px, 1fr));
   gap: 20px;
   align-items: start;
   margin-bottom: 24px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .settings-grid {
     grid-template-columns: 1fr;
   }
@@ -271,19 +271,11 @@ select.opt-select:focus {
   margin-bottom: 14px;
 }
 
-.toggle-scroll-list {
-  max-height: 290px;
-  overflow-y: auto;
-  padding-right: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
+.toggle-scroll-list,
 .toggle-list {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
 }
 
 .toggle-row {
@@ -293,6 +285,48 @@ select.opt-select:focus {
   cursor: pointer;
   user-select: none;
   font-size: 13px;
+}
+
+.toggle-row.has-desc {
+  align-items: flex-start;
+}
+
+.toggle-row.has-desc .switch {
+  margin-top: 2px;
+}
+
+.toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.toggle-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--opt-fg);
+  line-height: 1.3;
+}
+
+.toggle-desc {
+  font-size: 11.5px;
+  color: var(--opt-muted);
+  line-height: 1.38;
+}
+
+.plantuml-server-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--opt-border);
+}
+
+.plantuml-server-field .underline-input {
+  width: 100%;
+  flex: none;
 }
 
 /* Fluent 2 Pill Toggle Switch */
