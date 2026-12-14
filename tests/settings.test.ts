@@ -74,8 +74,35 @@ describe('settings helpers', () => {
   });
 
   it('maps light and dark syntax palettes consistently to every ContentTheme', () => {
-    const lightThemes = ['GITHUB', 'SOLARIZED-LIGHT', 'VSCODE-LIGHT', 'MINIMAL'] as const;
-    const darkThemes = ['GITHUB-DARK', 'SOLARIZED-DARK', 'VSCODE-DARK'] as const;
+    const lightThemes = [
+      'GITHUB',
+      'SOLARIZED-LIGHT',
+      'VSCODE-LIGHT',
+      'MINIMAL',
+      'NOTION-LIGHT',
+      'PAPER-SEPIA',
+      'CATPPUCCIN-LATTE',
+      'GRUVBOX-LIGHT',
+      'ONE-LIGHT',
+    ] as const;
+    const darkThemes = [
+      'GITHUB-DARK',
+      'SOLARIZED-DARK',
+      'VSCODE-DARK',
+      'DRACULA',
+      'NORD-DARK',
+      'ONE-DARK',
+      'TOKYO-NIGHT',
+      'CATPPUCCIN-MOCHA',
+    ] as const;
+
+    const hexLuminance = (hex: string): number => {
+      const clean = hex.trim().replace(/^#/, '');
+      const r = Number.parseInt(clean.slice(0, 2), 16) / 255;
+      const g = Number.parseInt(clean.slice(2, 4), 16) / 255;
+      const b = Number.parseInt(clean.slice(4, 6), 16) / 255;
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
 
     for (const theme of lightThemes) {
       expect(isDarkContentTheme(theme)).toBe(false);
@@ -91,7 +118,17 @@ describe('settings helpers', () => {
       const block = themesCss.slice(idx, themesCss.indexOf('}', idx));
       expect(block).toContain('--hljs-bg:');
       expect(block).toContain('--hljs-fg:');
-      expect(block).toContain(isDarkContentTheme(theme) ? 'color-scheme: dark;' : 'color-scheme: light;');
+      const isDark = isDarkContentTheme(theme);
+      expect(block).toContain(isDark ? 'color-scheme: dark;' : 'color-scheme: light;');
+
+      const bgMatch = block.match(/--hljs-bg:\s*(#[0-9a-fA-F]{6})/);
+      expect(bgMatch).not.toBeNull();
+      const lum = hexLuminance(bgMatch![1]);
+      if (isDark) {
+        expect(lum).toBeLessThan(0.35);
+      } else {
+        expect(lum).toBeGreaterThan(0.5);
+      }
     }
   });
 });

@@ -5,7 +5,17 @@ export type ContentTheme =
   | 'SOLARIZED-DARK'
   | 'VSCODE-LIGHT'
   | 'VSCODE-DARK'
-  | 'MINIMAL';
+  | 'MINIMAL'
+  | 'NOTION-LIGHT'
+  | 'PAPER-SEPIA'
+  | 'CATPPUCCIN-LATTE'
+  | 'GRUVBOX-LIGHT'
+  | 'ONE-LIGHT'
+  | 'DRACULA'
+  | 'NORD-DARK'
+  | 'ONE-DARK'
+  | 'TOKYO-NIGHT'
+  | 'CATPPUCCIN-MOCHA';
 
 export type ContentWidth = 'SMALL' | 'MEDIUM' | 'LARGE' | 'FULL';
 export type ExtensionIconVariant = 'DEFAULT' | 'DARK' | 'LIGHT';

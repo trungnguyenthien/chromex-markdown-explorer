@@ -281,8 +281,19 @@ export function shouldRenderDocument(params: {
   return pathMatches;
 }
 
+const DARK_CONTENT_THEMES: ReadonlySet<string> = new Set([
+  'GITHUB-DARK',
+  'SOLARIZED-DARK',
+  'VSCODE-DARK',
+  'DRACULA',
+  'NORD-DARK',
+  'ONE-DARK',
+  'TOKYO-NIGHT',
+  'CATPPUCCIN-MOCHA',
+]);
+
 export function isDarkContentTheme(theme: string): boolean {
-  return theme.endsWith('-DARK');
+  return DARK_CONTENT_THEMES.has(theme) || theme.endsWith('-DARK');
 }
 
 export function applyUiTheme(mode: UiThemeMode, root: HTMLElement = document.documentElement): void {
