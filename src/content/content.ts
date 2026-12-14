@@ -6,6 +6,7 @@ import {
   attachCodeCopyButtons,
   compileMarkdown,
   renderMermaidBlocks,
+  renderPlantUmlBlocks,
 } from '../shared/compiler';
 import { openPdfExportModal } from '../shared/pdf-export';
 import {
@@ -240,6 +241,10 @@ async function run(): Promise<void> {
 
       if (compiled.hasMermaid && currentSettings.content.mermaid) {
         await renderMermaidBlocks(article, isDark);
+      }
+
+      if (compiled.hasPlantUml && currentSettings.content.plantuml) {
+        await renderPlantUmlBlocks(article, currentSettings.content.plantumlServer);
       }
     }
 

@@ -6,15 +6,19 @@
   <title>ChromeX Markdown Explorer — Options</title>
 </head>
 <body>
-  <div class="options-container">
-    <header class="options-header">
+  <header class="office-opt-bar">
+    <div class="office-opt-bar-inner">
       <div class="options-title">
-        <h1>ChromeX Markdown Explorer</h1>
+        <span class="office-app-badge" aria-hidden="true">M</span>
+        <h1>ChromeX Markdown Explorer — Settings</h1>
       </div>
       <div class="header-actions">
-        <button id="btn-open-explorer" class="opt-btn opt-btn-primary" type="button">Open Explorer Workspace</button>
+        <button id="btn-open-explorer" class="opt-header-btn" type="button">Open Explorer Workspace</button>
       </div>
-    </header>
+    </div>
+  </header>
+
+  <div class="options-container">
 
     <nav class="tab-nav">
       <button id="tab-btn-settings" class="tab-btn active" type="button">Theme, Compiler & Content</button>
@@ -81,6 +85,10 @@
           <h2 class="section-heading">Content</h2>
           <div class="card">
             <div id="content-options-list" class="toggle-list"></div>
+            <div class="rule-line" style="margin-top: 14px;">
+              <label class="rule-label" for="input-plantuml-server">PlantUML Server:</label>
+              <input id="input-plantuml-server" class="underline-input" type="url" placeholder="https://www.plantuml.com/plantuml" />
+            </div>
           </div>
         </div>
       </div>

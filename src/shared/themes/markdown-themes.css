@@ -311,9 +311,11 @@
   text-align: center;
 }
 
-.mermaid-block {
+.mermaid-block,
+.plantuml-block {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   padding: 14px;
   margin-bottom: 16px;
   background: var(--md-surface);
@@ -322,7 +324,15 @@
   overflow-x: auto;
 }
 
-.mermaid-error {
+.mermaid-block svg,
+.plantuml-block svg,
+.plantuml-img {
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-error,
+.plantuml-error {
   color: #cf222e;
   font-size: 13px;
   margin-bottom: 8px;
@@ -523,9 +533,9 @@
 }
 
 .chromex-select-wrap select:focus {
-  border-color: #3b596a;
+  border-color: #185ABD;
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(59, 89, 106, 0.16);
+  box-shadow: 0 0 0 3px rgba(24, 90, 189, 0.16);
 }
 
 .chromex-select-chevron {
@@ -733,15 +743,15 @@
 }
 
 .chromex-pdf-btn.primary {
-  background: #3b596a;
-  border-color: #3b596a;
+  background: #185ABD;
+  border-color: #185ABD;
   color: #ffffff;
   font-weight: 600;
 }
 
 .chromex-pdf-btn.primary:hover:not(:disabled) {
-  background: #2d4654;
-  border-color: #2d4654;
+  background: #10489E;
+  border-color: #10489E;
 }
 
 .chromex-pdf-btn:disabled {

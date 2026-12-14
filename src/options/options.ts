@@ -37,11 +37,14 @@ const COMPILER_OPTION_KEYS: Array<keyof CompilerOptions> = [
   'typographer',
 ];
 
-const CONTENT_KEYS: Array<keyof ContentSettings> = [
+type ContentToggleKey = Exclude<keyof ContentSettings, 'plantumlServer'>;
+
+const CONTENT_KEYS: ContentToggleKey[] = [
   'autoreload',
   'emoji',
   'mathjax',
   'mermaid',
+  'plantuml',
   'syntax',
   'toc',
 ];
@@ -64,6 +67,7 @@ const selUiTheme = document.getElementById('sel-ui-theme') as HTMLSelectElement;
 // Compiler & Content containers
 const compilerListEl = document.getElementById('compiler-options-list') as HTMLElement;
 const contentListEl = document.getElementById('content-options-list') as HTMLElement;
+const inputPlantumlServer = document.getElementById('input-plantuml-server') as HTMLInputElement;
 
 // Explorer preferences
 const inputIgnoredFolders = document.getElementById('input-ignored-folders') as HTMLInputElement;
@@ -204,6 +208,15 @@ function renderContentSection(): void {
     });
     contentListEl.appendChild(row);
   }
+
+  inputPlantumlServer.value = settings.content.plantumlServer;
+  inputPlantumlServer.addEventListener('change', async () => {
+    settings.content.plantumlServer =
+      inputPlantumlServer.value.trim().replace(/\/+$/, '') || 'https://www.plantuml.com/plantuml';
+    inputPlantumlServer.value = settings.content.plantumlServer;
+    await saveSyncSettings({ content: settings.content });
+    showToast('Saved PlantUML Server URL');
+  });
 }
 
 function renderExplorerSection(): void {

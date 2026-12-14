@@ -125,6 +125,10 @@ export function compileMarkdown(
   const toc: TocItem[] = [];
   const usedSlugs = new Map<string, number>();
   let hasMermaid = false;
+  let hasPlantUml = false;
+
+  const isPlantUmlLang = (lang: string): boolean =>
+    lang === 'plantuml' || lang === 'puml' || lang === 'uml';
 
   const md = new MarkdownIt({
     html: opts.html,
@@ -135,7 +139,11 @@ export function compileMarkdown(
       const normalizedLang = lang.trim().toLowerCase();
       if (normalizedLang === 'mermaid' && content.mermaid) {
         hasMermaid = true;
-        return `<div class="mermaid-block" data-mermaid="${escapeHtml(str)}"><pre class="mermaid-source"><code>${escapeHtml(str)}</code></pre></div>`;
+        return `<div class="mermaid-block"><pre class="mermaid-source"><code>${escapeHtml(str)}</code></pre></div>`;
+      }
+      if (isPlantUmlLang(normalizedLang) && content.plantuml) {
+        hasPlantUml = true;
+        return `<div class="plantuml-block"><pre class="plantuml-source"><code>${escapeHtml(str)}</code></pre></div>`;
       }
 
       if (content.syntax) {
@@ -158,14 +166,18 @@ export function compileMarkdown(
     },
   });
 
-  // Override default fence rule when highlight returns a complete <pre> or <div class="mermaid-block">
+  // Override default fence rule for Mermaid and PlantUML blocks
   const defaultFence = md.renderer.rules.fence;
   md.renderer.rules.fence = (tokens, idx, options, env, self) => {
     const token = tokens[idx];
-    const info = token.info ? token.info.trim().split(/\s+/g)[0] : '';
-    if (info.toLowerCase() === 'mermaid' && content.mermaid) {
+    const info = (token.info ? token.info.trim().split(/\s+/g)[0] : '').toLowerCase();
+    if (info === 'mermaid' && content.mermaid) {
       hasMermaid = true;
-      return `<div class="mermaid-block" data-mermaid="${escapeHtml(token.content)}"><pre class="mermaid-source"><code>${escapeHtml(token.content)}</code></pre></div>\n`;
+      return `<div class="mermaid-block"><pre class="mermaid-source"><code>${escapeHtml(token.content)}</code></pre></div>\n`;
+    }
+    if (isPlantUmlLang(info) && content.plantuml) {
+      hasPlantUml = true;
+      return `<div class="plantuml-block"><pre class="plantuml-source"><code>${escapeHtml(token.content)}</code></pre></div>\n`;
     }
     if (defaultFence) {
       return defaultFence(tokens, idx, options, env, self);
@@ -234,7 +246,6 @@ export function compileMarkdown(
       'type',
       'checked',
       'disabled',
-      'data-mermaid',
       'data-lang',
       'aria-hidden',
       'target',
@@ -256,10 +267,30 @@ export function compileMarkdown(
     html: sanitized,
     toc: content.toc ? toc : [],
     hasMermaid,
+    hasPlantUml,
   };
 }
 
 let mermaidIdCounter = 0;
+
+function sanitizeDiagramSvg(svg: string): string {
+  return DOMPurify.sanitize(svg, {
+    USE_PROFILES: { svg: true, html: true },
+    ADD_TAGS: ['foreignObject', 'style'],
+    ADD_ATTR: [
+      'xmlns',
+      'style',
+      'viewBox',
+      'marker-end',
+      'marker-start',
+      'transform',
+      'd',
+      'fill',
+      'stroke',
+    ],
+    FORBID_TAGS: ['script'],
+  });
+}
 
 export async function renderMermaidBlocks(
   container: HTMLElement,
@@ -268,30 +299,116 @@ export async function renderMermaidBlocks(
   const blocks = Array.from(container.querySelectorAll<HTMLElement>('.mermaid-block'));
   if (blocks.length === 0) return;
 
-  const mermaidMod = await import('mermaid');
-  const mermaid = mermaidMod.default;
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: 'strict',
-    theme: isDark ? 'dark' : 'default',
-  });
+  let mermaid: (typeof import('mermaid'))['default'];
+  try {
+    const mermaidMod = await import('mermaid');
+    mermaid = mermaidMod.default;
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: isDark ? 'dark' : 'default',
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to initialize Mermaid';
+    for (const block of blocks) {
+      const code = block.querySelector('pre.mermaid-source code')?.textContent ?? '';
+      block.innerHTML = `<div class="mermaid-error">Mermaid error: ${escapeHtml(message)}</div><pre><code>${escapeHtml(code)}</code></pre>`;
+    }
+    return;
+  }
 
   for (const block of blocks) {
-    const code = block.getAttribute('data-mermaid');
+    const code = block.querySelector('pre.mermaid-source code')?.textContent?.trim();
     if (!code) continue;
     const renderId = `chromex-mermaid-${++mermaidIdCounter}`;
     try {
       const { svg } = await mermaid.render(renderId, code);
-      const safeSvg = DOMPurify.sanitize(svg, {
-        USE_PROFILES: { svg: true, html: true },
-        ADD_TAGS: ['foreignObject'],
-        FORBID_TAGS: ['script'],
-      });
-      block.innerHTML = safeSvg;
+      block.innerHTML = sanitizeDiagramSvg(svg);
       block.classList.add('mermaid-rendered');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Invalid Mermaid diagram';
       block.innerHTML = `<div class="mermaid-error">Mermaid error: ${escapeHtml(message)}</div><pre><code>${escapeHtml(code)}</code></pre>`;
+    }
+  }
+}
+
+const PLANTUML_ALPHABET =
+  '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+
+export async function encodePlantUml(source: string): Promise<string> {
+  const trimmed = source.trim();
+  const normalized = /^@start/i.test(trimmed) ? trimmed : `@startuml\n${trimmed}\n@enduml`;
+  const bytes = new TextEncoder().encode(normalized);
+
+  const cs = new CompressionStream('deflate-raw');
+  const writer = cs.writable.getWriter();
+  await writer.write(bytes);
+  await writer.close();
+
+  const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  let out = '';
+  for (let i = 0; i < compressed.length; i += 3) {
+    const b1 = compressed[i];
+    const b2 = i + 1 < compressed.length ? compressed[i + 1] : 0;
+    const b3 = i + 2 < compressed.length ? compressed[i + 2] : 0;
+    const c1 = b1 >> 2;
+    const c2 = ((b1 & 0x3) << 4) | (b2 >> 4);
+    const c3 = ((b2 & 0xf) << 2) | (b3 >> 6);
+    const c4 = b3 & 0x3f;
+    out +=
+      PLANTUML_ALPHABET[c1 & 0x3f] +
+      PLANTUML_ALPHABET[c2 & 0x3f] +
+      PLANTUML_ALPHABET[c3 & 0x3f] +
+      PLANTUML_ALPHABET[c4 & 0x3f];
+  }
+  return out;
+}
+
+export async function renderPlantUmlBlocks(
+  container: HTMLElement,
+  serverUrl: string = 'https://www.plantuml.com/plantuml'
+): Promise<void> {
+  const blocks = Array.from(container.querySelectorAll<HTMLElement>('.plantuml-block'));
+  if (blocks.length === 0) return;
+
+  const base = (serverUrl.trim() || 'https://www.plantuml.com/plantuml').replace(/\/+$/, '');
+
+  for (const block of blocks) {
+    const code = block.querySelector('pre.plantuml-source code')?.textContent?.trim();
+    if (!code) continue;
+
+    try {
+      const encoded = await encodePlantUml(code);
+      const url = `${base}/svg/${encoded}`;
+
+      // Try inline SVG first for crisp scaling & PDF export; fall back to <img> if CORS blocks fetch
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          const svgText = await res.text();
+          if (svgText.includes('<svg')) {
+            block.innerHTML = sanitizeDiagramSvg(svgText);
+            block.classList.add('plantuml-rendered');
+            continue;
+          }
+        }
+      } catch {
+        // Fallback to <img> below
+      }
+
+      const img = document.createElement('img');
+      img.className = 'plantuml-img';
+      img.alt = 'PlantUML diagram';
+      img.src = url;
+      img.addEventListener('error', () => {
+        block.innerHTML = `<div class="plantuml-error">PlantUML error: Failed to load diagram from ${escapeHtml(base)}</div><pre><code>${escapeHtml(code)}</code></pre>`;
+      });
+      block.innerHTML = '';
+      block.appendChild(img);
+      block.classList.add('plantuml-rendered');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to encode PlantUML diagram';
+      block.innerHTML = `<div class="plantuml-error">PlantUML error: ${escapeHtml(message)}</div><pre><code>${escapeHtml(code)}</code></pre>`;
     }
   }
 }

@@ -66,15 +66,15 @@ body.chromex-viewer-active.chromex-dark-bg {
 }
 
 .chromex-btn-primary {
-  background: #3b596a !important;
-  border-color: #3b596a !important;
+  background: #185ABD !important;
+  border-color: #185ABD !important;
   color: #ffffff !important;
 }
 
 .chromex-btn.active {
-  background: #e2edf3;
-  border-color: #3b596a;
-  color: #1e3a4c;
+  background: #EBF3FC;
+  border-color: #185ABD;
+  color: #0F408A;
 }
 
 .chromex-viewer-layout {

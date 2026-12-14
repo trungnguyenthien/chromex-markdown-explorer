@@ -197,7 +197,11 @@ export function enhanceFileListing(
 
       const icon = document.createElement('span');
       icon.className = 'icon';
-      icon.textContent = entry.isDir ? '📁' : entry.isMarkdown ? '📝' : '📄';
+      if (entry.isDir) {
+        icon.innerHTML = `<svg width="15" height="15" viewBox="0 0 20 20" fill="none" style="vertical-align:middle" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.5a1.5 1.5 0 0 1 1.1.48L9.8 5.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5v-9Z" fill="#8EC5FC" stroke="#4A90E2" stroke-width="1.15"/></svg>`;
+      } else {
+        icon.textContent = entry.isMarkdown ? '📝' : '📄';
+      }
 
       const name = document.createElement('span');
       name.className = 'name';

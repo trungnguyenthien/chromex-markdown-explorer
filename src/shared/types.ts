@@ -46,6 +46,8 @@ export interface ContentSettings {
   emoji: boolean;
   mathjax: boolean;
   mermaid: boolean;
+  plantuml: boolean;
+  plantumlServer: string;
   syntax: boolean;
   toc: boolean;
 }
@@ -83,6 +85,7 @@ export interface CompiledResult {
   html: string;
   toc: TocItem[];
   hasMermaid: boolean;
+  hasPlantUml: boolean;
 }
 
 export interface TreeNode {

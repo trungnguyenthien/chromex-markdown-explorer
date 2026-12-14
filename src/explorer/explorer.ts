@@ -6,6 +6,7 @@ import {
   attachCodeCopyButtons,
   compileMarkdown,
   renderMermaidBlocks,
+  renderPlantUmlBlocks,
 } from '../shared/compiler';
 import { openPdfExportModal } from '../shared/pdf-export';
 import {
@@ -68,6 +69,14 @@ if (isSidepanel) {
 }
 
 const SESSION_STORAGE_KEY = 'chromex-md-explorer-session';
+const BOOKMARKS_COLLAPSED_KEY = 'chromex-md-bookmarks-collapsed';
+
+function createFolderIconSvg(expanded = false): string {
+  if (expanded) {
+    return `<svg class="folder-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.5a1.5 1.5 0 0 1 1.1.48L9.8 5.8h5.7A1.5 1.5 0 0 1 17 7.3V9H4.8a1.5 1.5 0 0 0-1.45 1.12L2.5 13.5v-8Z" fill="var(--folder-fill)" stroke="var(--folder-stroke)" stroke-width="1.15"/><path d="M3.2 9.8A1.2 1.2 0 0 1 4.35 8.9h13.15a1 1 0 0 1 .97 1.24l-1.2 5a1.3 1.3 0 0 1-1.26.96H3.4a1 1 0 0 1-.97-1.24l.77-5.06Z" fill="var(--folder-fill)" stroke="var(--folder-stroke)" stroke-width="1.15"/></svg>`;
+  }
+  return `<svg class="folder-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.5a1.5 1.5 0 0 1 1.1.48L9.8 5.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5v-9Z" fill="var(--folder-fill)" stroke="var(--folder-stroke)" stroke-width="1.15"/></svg>`;
+}
 
 const assetResolver = new AssetResolver();
 let state: ExplorerState;
@@ -83,10 +92,11 @@ const btnEmptyOpen = document.getElementById('btn-empty-open') as HTMLButtonElem
 const btnRawToggle = document.getElementById('btn-raw-toggle') as HTMLButtonElement;
 const btnCopyMd = document.getElementById('btn-copy-md') as HTMLButtonElement;
 const btnCopyPath = document.getElementById('btn-copy-path') as HTMLButtonElement;
-const btnReload = document.getElementById('btn-reload') as HTMLButtonElement;
 const btnExportPdf = document.getElementById('btn-export-pdf') as HTMLButtonElement;
 const btnToggleToc = document.getElementById('btn-toggle-toc') as HTMLButtonElement;
 const btnOptions = document.getElementById('btn-options') as HTMLButtonElement;
+const bookmarksSectionEl = document.getElementById('bookmarks-section') as HTMLElement;
+const btnToggleBookmarks = document.getElementById('btn-toggle-bookmarks') as HTMLButtonElement;
 const searchInput = document.getElementById('tree-search') as HTMLInputElement;
 const chkShowNonMd = document.getElementById('chk-show-non-md') as HTMLInputElement;
 const chkShowHidden = document.getElementById('chk-show-hidden') as HTMLInputElement;
@@ -100,6 +110,31 @@ const emptyStateEl = document.getElementById('empty-state') as HTMLElement;
 const viewerContentEl = document.getElementById('viewer-content') as HTMLElement;
 const sidebarTocEl = document.getElementById('sidebar-toc') as HTMLElement;
 const tocListEl = document.getElementById('toc-list') as HTMLElement;
+const statusFileInfoEl = document.getElementById('status-file-info');
+const statusThemeInfoEl = document.getElementById('status-theme-info');
+
+function flashButtonLabel(btn: HTMLButtonElement, tempText: string): void {
+  const labelEl = btn.querySelector<HTMLElement>('.ribbon-label') ?? btn;
+  const orig = labelEl.textContent;
+  labelEl.textContent = tempText;
+  setTimeout(() => {
+    labelEl.textContent = orig;
+  }, 1400);
+}
+
+function updateStatusBar(): void {
+  if (statusThemeInfoEl) {
+    statusThemeInfoEl.textContent = `${state.settings.theme.contentTheme} · ${state.settings.theme.contentWidth}`;
+  }
+  if (!statusFileInfoEl) return;
+  if (!state.selectedPath) {
+    statusFileInfoEl.textContent = state.rootHandle ? `Folder: ${state.rootHandle.name}` : 'Ready';
+    return;
+  }
+  const lines = state.rawSource ? state.rawSource.split('\n').length : 0;
+  const words = state.rawSource.trim() ? state.rawSource.trim().split(/\s+/).length : 0;
+  statusFileInfoEl.textContent = `${lines} lines · ${words} words`;
+}
 
 function getActivePathRegex(): string {
   return state.settings.origins['file://']?.pathMatchingRegex ?? DEFAULT_PATH_REGEX;
@@ -128,10 +163,12 @@ async function init(): Promise<void> {
   chkShowNonMd.checked = settings.explorer.showNonMarkdownFiles;
   chkShowHidden.checked = settings.explorer.showHiddenFolders;
   syncSidebarVisibility();
+  initBookmarksCollapse();
   bindEvents();
   await Promise.all([renderBookmarkedFolders(), renderRecentFolders()]);
   await syncRootBookmarkButton();
   renderToc([]);
+  updateStatusBar();
   await restoreLastSession();
   startAutoreloadLoop();
 }
@@ -156,11 +193,7 @@ function bindEvents(): void {
   btnCopyMd.addEventListener('click', async () => {
     if (!state.rawSource) return;
     await navigator.clipboard.writeText(state.rawSource);
-    const orig = btnCopyMd.textContent;
-    btnCopyMd.textContent = 'Copied!';
-    setTimeout(() => {
-      btnCopyMd.textContent = orig;
-    }, 1400);
+    flashButtonLabel(btnCopyMd, 'Copied!');
   });
 
   btnCopyPath.addEventListener('click', async () => {
@@ -169,17 +202,7 @@ function bindEvents(): void {
       ? `${state.rootHandle.name}/${state.selectedPath}`
       : state.selectedPath;
     await navigator.clipboard.writeText(fullPath);
-    const orig = btnCopyPath.textContent;
-    btnCopyPath.textContent = 'Copied!';
-    setTimeout(() => {
-      btnCopyPath.textContent = orig;
-    }, 1400);
-  });
-
-  btnReload.addEventListener('click', () => {
-    if (state.selectedFileHandle && state.selectedPath) {
-      void openFile(state.selectedFileHandle, state.selectedPath, '', true);
-    }
+    flashButtonLabel(btnCopyPath, 'Copied!');
   });
 
   btnExportPdf.addEventListener('click', () => {
@@ -266,9 +289,39 @@ async function handleSettingsChange(): Promise<void> {
   applyUiTheme(state.settings.theme.uiTheme);
   chkShowNonMd.checked = state.settings.explorer.showNonMarkdownFiles;
   chkShowHidden.checked = state.settings.explorer.showHiddenFolders;
+  updateStatusBar();
   if (state.selectedPath) {
     await renderCurrentDocument();
   }
+}
+
+function setBookmarksCollapsed(collapsed: boolean): void {
+  bookmarksSectionEl.classList.toggle('collapsed', collapsed);
+  btnToggleBookmarks.setAttribute('aria-expanded', String(!collapsed));
+  const chevron = btnToggleBookmarks.querySelector('.section-chevron');
+  if (chevron) {
+    chevron.textContent = collapsed ? '▸' : '▾';
+  }
+}
+
+function initBookmarksCollapse(): void {
+  let collapsed = false;
+  try {
+    collapsed = localStorage.getItem(BOOKMARKS_COLLAPSED_KEY) === 'true';
+  } catch {
+    collapsed = false;
+  }
+  setBookmarksCollapsed(collapsed);
+
+  btnToggleBookmarks.addEventListener('click', () => {
+    const next = !bookmarksSectionEl.classList.contains('collapsed');
+    setBookmarksCollapsed(next);
+    try {
+      localStorage.setItem(BOOKMARKS_COLLAPSED_KEY, String(next));
+    } catch {
+      // Ignore storage errors
+    }
+  });
 }
 
 function syncSidebarVisibility(): void {
@@ -481,6 +534,7 @@ async function loadRootFolder(handle: FileSystemDirectoryHandle): Promise<void> 
   emptyStateEl.hidden = false;
   viewerContentEl.hidden = true;
   renderToc([]);
+  updateStatusBar();
   persistSessionSnapshot();
 }
 
@@ -613,7 +667,11 @@ async function renderRecentFolders(): Promise<void> {
 
     const label = document.createElement('span');
     label.className = 'recent-item-name';
-    label.textContent = `📁 ${item.name}`;
+    label.innerHTML = createFolderIconSvg(false);
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'recent-item-text';
+    nameSpan.textContent = item.name;
+    label.appendChild(nameSpan);
     label.addEventListener('click', () => void loadRootFolder(item.handle));
 
     const actions = document.createElement('span');
@@ -687,14 +745,11 @@ function renderTreeNodes(nodes: TreeNode[], depth: number): void {
 
     const icon = document.createElement('span');
     icon.className = 'tree-icon';
-    icon.textContent =
-      node.kind === 'directory'
-        ? node.expanded
-          ? '📂'
-          : '📁'
-        : node.isMarkdown
-          ? '📝'
-          : '📄';
+    if (node.kind === 'directory') {
+      icon.innerHTML = createFolderIconSvg(node.expanded);
+    } else {
+      icon.textContent = node.isMarkdown ? '📝' : '📄';
+    }
 
     const nameEl = document.createElement('span');
     nameEl.className = 'tree-name';
@@ -907,12 +962,17 @@ async function renderCurrentDocument(restoreScrollTop?: number): Promise<void> {
       await renderMermaidBlocks(body, isDarkContentTheme(state.settings.theme.contentTheme));
     }
 
+    if (result.hasPlantUml && state.settings.content.plantuml) {
+      await renderPlantUmlBlocks(body, state.settings.content.plantumlServer);
+    }
+
     renderToc(result.toc);
   }
 
   if (typeof restoreScrollTop === 'number') {
     mainViewerEl.scrollTop = restoreScrollTop;
   }
+  updateStatusBar();
 }
 
 function renderBreadcrumb(): void {

@@ -48,6 +48,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     emoji: true,
     mathjax: true,
     mermaid: true,
+    plantuml: true,
+    plantumlServer: 'https://www.plantuml.com/plantuml',
     syntax: true,
     toc: true,
   },

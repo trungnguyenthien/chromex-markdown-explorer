@@ -154,9 +154,9 @@ function renderIcon(size, palette) {
 }
 
 const VARIANTS = {
-  default: { bg: [59, 89, 106], fg: [255, 255, 255], border: null },
-  dark: { bg: [30, 41, 59], fg: [248, 250, 252], border: [71, 85, 105] },
-  light: { bg: [241, 245, 249], fg: [30, 41, 59], border: [148, 163, 184] },
+  default: { bg: [24, 90, 189], fg: [255, 255, 255], border: null },
+  dark: { bg: [20, 58, 117], fg: [248, 250, 252], border: [71, 158, 245] },
+  light: { bg: [235, 243, 252], fg: [24, 90, 189], border: [164, 196, 238] },
 };
 
 const SIZES = [16, 48, 128];

@@ -1,34 +1,55 @@
+/* Microsoft 365 / Fluent Design 2 Explorer Styles */
 :root,
 [data-ui-theme="light"] {
-  --ui-bg: #f8fafc;
-  --ui-surface: #ffffff;
-  --ui-surface-alt: #f1f5f9;
-  --ui-border: #e2e8f0;
-  --ui-fg: #0f172a;
-  --ui-muted: #64748b;
-  --ui-accent: #3b596a;
-  --ui-accent-hover: #2d4654;
-  --ui-active-bg: #e2edf3;
-  --ui-active-fg: #1e3a4c;
-  --ui-badge-bg: #dbeafe;
-  --ui-badge-fg: #1d4ed8;
-  --content-bg: #dce6ee;
+  --office-blue: #185ABD;
+  --office-blue-hover: #10489E;
+  --office-blue-soft: #EBF3FC;
+  --office-blue-active: #CFE4FA;
+  --ui-chrome: #F3F2F1;
+  --ui-surface: #FFFFFF;
+  --ui-surface-alt: #F3F2F1;
+  --ui-surface-hover: #EDEBE9;
+  --ui-border: #E1DFDD;
+  --ui-border-strong: #C8C6C4;
+  --ui-fg: #242424;
+  --ui-muted: #616161;
+  --ui-accent: #185ABD;
+  --ui-accent-hover: #10489E;
+  --ui-active-bg: #EBF3FC;
+  --ui-active-fg: #0F408A;
+  --ui-badge-bg: #EBF3FC;
+  --ui-badge-fg: #185ABD;
+  --content-bg: #DCE6EE;
+  --folder-fill: #8EC5FC;
+  --folder-stroke: #4A90E2;
+  --shadow-ribbon: 0 2px 6px rgba(0, 0, 0, 0.06), 0 0 2px rgba(0, 0, 0, 0.08);
+  --shadow-sheet: 0 2px 8px rgba(15, 23, 42, 0.08), 0 0 1px rgba(15, 23, 42, 0.12);
 }
 
 [data-ui-theme="dark"] {
-  --ui-bg: #0b1120;
-  --ui-surface: #111827;
-  --ui-surface-alt: #1e293b;
-  --ui-border: #334155;
-  --ui-fg: #f1f5f9;
-  --ui-muted: #94a3b8;
-  --ui-accent: #5b859d;
-  --ui-accent-hover: #739eb7;
-  --ui-active-bg: #1e3a4c;
-  --ui-active-fg: #e0f2fe;
-  --ui-badge-bg: #1e3a8a;
-  --ui-badge-fg: #93c5fd;
-  --content-bg: #15202b;
+  --office-blue: #479EF5;
+  --office-blue-hover: #62AEFA;
+  --office-blue-soft: #1E334A;
+  --office-blue-active: #254363;
+  --ui-chrome: #1F1F1F;
+  --ui-surface: #292929;
+  --ui-surface-alt: #323232;
+  --ui-surface-hover: #383838;
+  --ui-border: #3D3D3D;
+  --ui-border-strong: #525252;
+  --ui-fg: #F5F5F5;
+  --ui-muted: #ADADAD;
+  --ui-accent: #479EF5;
+  --ui-accent-hover: #62AEFA;
+  --ui-active-bg: #1E334A;
+  --ui-active-fg: #90C8FF;
+  --ui-badge-bg: #1E334A;
+  --ui-badge-fg: #90C8FF;
+  --content-bg: #15202B;
+  --folder-fill: #6EB5FF;
+  --folder-stroke: #3B82F6;
+  --shadow-ribbon: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-sheet: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -40,9 +61,9 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--ui-bg);
+  background: var(--ui-chrome);
   color: var(--ui-fg);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   font-size: 13.5px;
 }
 
@@ -53,78 +74,211 @@ body {
   overflow: hidden;
 }
 
-/* Top Bar */
-.topbar {
-  display: flex;
+/* 1. Microsoft 365 Title Bar */
+.office-titlebar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 46px;
-  padding: 0 12px;
-  background: var(--ui-surface);
-  border-bottom: 1px solid var(--ui-border);
+  height: 40px;
+  padding: 0 14px;
+  background: #185ABD;
+  color: #FFFFFF;
   flex-shrink: 0;
+  user-select: none;
 }
 
-.topbar-left,
-.topbar-right {
+[data-ui-theme="dark"] .office-titlebar {
+  background: #143A75;
+  border-bottom: 1px solid #294E87;
+}
+
+.titlebar-left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
 }
 
-.topbar-left {
-  flex: 1;
-}
-
-.brand-pill {
+.office-app-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: #185ABD;
+  font-weight: 800;
+  font-size: 13.5px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.office-app-title {
   font-weight: 600;
-  color: var(--ui-fg);
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
   white-space: nowrap;
+}
+
+.titlebar-center {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  max-width: 52vw;
 }
 
 .breadcrumb {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--ui-muted);
-  font-size: 12.5px;
-  margin-left: 6px;
 }
 
 .breadcrumb-part {
   cursor: pointer;
-  padding: 2px 5px;
+  padding: 1px 5px;
   border-radius: 4px;
 }
+
 .breadcrumb-part:hover {
-  background: var(--ui-surface-alt);
-  color: var(--ui-fg);
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
 }
+
 .breadcrumb-part.current {
-  color: var(--ui-fg);
+  color: #FFFFFF;
   font-weight: 600;
   cursor: default;
+}
+
+.titlebar-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.titlebar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.titlebar-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* 2. Floating Simplified Ribbon */
+.office-ribbon-tray {
+  padding: 8px 12px;
+  background: var(--ui-chrome);
+  border-bottom: 1px solid var(--ui-border);
+  flex-shrink: 0;
+}
+
+.office-ribbon {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-ribbon);
+}
+
+.ribbon-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ribbon-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--ui-border);
+  flex-shrink: 0;
+}
+
+.ribbon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ui-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.ribbon-btn:hover:not(:disabled) {
+  background: var(--ui-surface-hover);
+}
+
+.ribbon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ribbon-btn.active {
+  background: var(--office-blue-soft);
+  color: var(--ui-active-fg);
+  border-color: rgba(24, 90, 189, 0.25);
+  font-weight: 600;
+}
+
+.ribbon-btn-primary {
+  background: var(--office-blue);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.ribbon-btn-primary:hover:not(:disabled) {
+  background: var(--office-blue-hover);
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--ui-border);
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 5px;
+  border: 1px solid var(--ui-border-strong);
   background: var(--ui-surface);
   color: var(--ui-fg);
-  font-size: 12px;
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -132,29 +286,34 @@ body {
 }
 
 .btn:hover {
-  background: var(--ui-surface-alt);
+  background: var(--ui-surface-hover);
 }
 
 .btn-primary {
-  background: var(--ui-accent);
-  border-color: var(--ui-accent);
-  color: #ffffff;
+  background: var(--office-blue);
+  border-color: var(--office-blue);
+  color: #FFFFFF;
+  font-weight: 600;
 }
+
 .btn-primary:hover {
-  background: var(--ui-accent-hover);
+  background: var(--office-blue-hover);
 }
 
-.btn.active {
-  background: var(--ui-active-bg);
-  color: var(--ui-active-fg);
-  border-color: var(--ui-accent);
+.bookmark-btn {
+  width: 30px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
 }
 
-.btn-icon {
-  padding: 5px 8px;
+.bookmark-btn.bookmarked {
+  color: #D97706;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
 }
 
-/* Workspace 3 Columns */
+/* 3. Workspace 3 Columns (1/5 - 3/5 - 1/5) */
 .workspace {
   display: flex;
   flex: 1;
@@ -162,11 +321,18 @@ body {
   position: relative;
 }
 
+.pane-header {
+  padding: 10px 12px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-fg);
+  letter-spacing: 0.01em;
+}
+
 .sidebar-left {
   flex: 0 0 20%;
   width: 20%;
-  min-width: 200px;
-  max-width: none;
+  min-width: 210px;
   background: var(--ui-surface);
   border-right: 1px solid var(--ui-border);
   display: flex;
@@ -179,34 +345,32 @@ body {
 }
 
 .sidebar-controls {
-  padding: 10px;
+  padding: 6px 12px 10px;
   border-bottom: 1px solid var(--ui-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.sidebar-actions {
-  display: flex;
-  gap: 6px;
-}
-
-.sidebar-actions .btn-primary {
-  flex: 1;
-}
-
 .search-input {
   width: 100%;
-  padding: 6px 9px;
-  border: 1px solid var(--ui-border);
-  border-radius: 6px;
-  background: var(--ui-bg);
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-border-strong);
+  border-bottom: 2px solid var(--ui-border-strong);
+  border-radius: 4px;
+  background: var(--ui-surface-alt);
   color: var(--ui-fg);
+  font-family: inherit;
   font-size: 12.5px;
   outline: none;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
+
 .search-input:focus {
-  border-color: var(--ui-accent);
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+  border-bottom-color: var(--office-blue);
 }
 
 .filter-toggles {
@@ -225,12 +389,56 @@ body {
   user-select: none;
 }
 
+.filter-toggle input[type="checkbox"] {
+  accent-color: var(--office-blue);
+}
+
 .bookmarks-section,
 .recent-section {
   padding: 8px 10px;
   border-bottom: 1px solid var(--ui-border);
-  max-height: 150px;
+  max-height: 145px;
   overflow-y: auto;
+}
+
+.bookmarks-section.collapsed #bookmarks-list {
+  display: none;
+}
+
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 2px;
+  margin-bottom: 5px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ui-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-align: left;
+}
+
+.section-toggle:hover {
+  background: var(--ui-surface-hover);
+  color: var(--ui-fg);
+}
+
+.bookmarks-section.collapsed .section-toggle {
+  margin-bottom: 0;
+}
+
+.section-chevron {
+  width: 12px;
+  text-align: center;
+  font-size: 10px;
+  flex-shrink: 0;
 }
 
 .section-label {
@@ -239,7 +447,8 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ui-muted);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
+  padding: 0 2px;
 }
 
 .bookmark-item,
@@ -249,17 +458,21 @@ body {
   justify-content: space-between;
   gap: 6px;
   padding: 4px 6px;
-  border-radius: 5px;
+  border-radius: 4px;
   cursor: pointer;
   font-size: 12.5px;
 }
+
 .bookmark-item:hover,
 .recent-item:hover {
-  background: var(--ui-surface-alt);
+  background: var(--ui-surface-hover);
 }
 
 .bookmark-item-name,
 .recent-item-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -267,21 +480,25 @@ body {
   min-width: 0;
 }
 
+.recent-item-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-svg {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
 .item-actions {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
-}
-
-.bookmark-btn {
-  font-size: 14px;
-  line-height: 1;
-}
-
-.bookmark-btn.bookmarked {
-  color: #d97706;
-  border-color: #f59e0b;
 }
 
 .tree-bookmark-btn {
@@ -304,11 +521,11 @@ body {
 }
 
 .tree-bookmark-btn.bookmarked {
-  color: #d97706;
+  color: #D97706;
 }
 
 .tree-bookmark-btn:hover {
-  color: #f59e0b;
+  color: #F59E0B;
 }
 
 .tree-copy-btn {
@@ -329,7 +546,7 @@ body {
 }
 
 .tree-copy-btn:hover {
-  color: var(--ui-accent);
+  color: var(--office-blue);
 }
 
 .recent-remove {
@@ -340,11 +557,12 @@ body {
   padding: 0 4px;
   font-size: 12px;
 }
+
 .recent-remove:hover {
-  color: #ef4444;
+  color: #D13438;
 }
 
-/* File Tree */
+/* File Tree (max 2 lines) */
 .tree-container {
   flex: 1;
   overflow-y: auto;
@@ -352,11 +570,12 @@ body {
 }
 
 .tree-row {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 5px;
-  padding: 5px 6px;
-  border-radius: 5px;
+  padding: 5px 8px;
+  border-radius: 4px;
   cursor: pointer;
   user-select: none;
   font-size: 13px;
@@ -364,13 +583,24 @@ body {
 }
 
 .tree-row:hover {
-  background: var(--ui-surface-alt);
+  background: var(--ui-surface-hover);
 }
 
 .tree-row.selected {
   background: var(--ui-active-bg);
   color: var(--ui-active-fg);
   font-weight: 600;
+}
+
+.tree-row.selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--office-blue);
 }
 
 .tree-row.non-md {
@@ -419,71 +649,80 @@ body {
   font-size: 11.5px;
   font-style: italic;
   color: var(--ui-muted);
-  padding: 3px 8px;
+  padding: 4px 8px;
 }
 
-/* Main Viewer */
+/* Center Document Canvas (3/5, Blue-Gray Background) */
 .main-viewer {
   flex: 1 1 60%;
   min-width: 0;
   overflow-y: auto;
-  padding: 20px;
+  padding: 24px 28px 40px;
   background: var(--content-bg);
 }
 
+.main-viewer .chromex-md-body {
+  box-shadow: var(--shadow-sheet);
+}
+
 .main-viewer .chromex-md-body[data-md-theme="GITHUB"] {
-  background-color: #f2f6fa;
-  border: 1px solid #cbd7e2;
-  box-shadow: 0 2px 10px rgba(30, 58, 76, 0.07);
+  background-color: #F2F6FA;
+  border: 1px solid #CBD7E2;
 }
 
 .empty-state {
   max-width: 520px;
-  margin: 64px auto;
-  padding: 28px;
+  margin: 56px auto;
+  padding: 32px 28px;
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: 10px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sheet);
   text-align: center;
+}
+
+.empty-office-mark {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  border-radius: 10px;
+  background: #185ABD;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .empty-state h2 {
   margin: 0 0 10px;
   font-size: 18px;
+  font-weight: 600;
 }
 
 .empty-state p {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   color: var(--ui-muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .raw-pre {
   margin: 0 auto;
   max-width: 960px;
-  padding: 20px;
+  padding: 22px 24px;
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
   border-radius: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  box-shadow: var(--shadow-sheet);
+  font-family: "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 13px;
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-.status-banner {
-  max-width: 760px;
-  margin: 0 auto 12px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border);
-  font-size: 12px;
-  color: var(--ui-muted);
-}
-
-/* Right TOC */
+/* Right Document Outline (1/5) */
 .sidebar-toc {
   flex: 0 0 20%;
   width: 20%;
@@ -491,8 +730,12 @@ body {
   background: var(--ui-surface);
   border-left: 1px solid var(--ui-border);
   overflow-y: auto;
-  padding: 12px;
+  padding: 4px 10px 14px;
   flex-shrink: 0;
+}
+
+.sidebar-toc .pane-header {
+  padding: 6px 4px 8px;
 }
 
 .sidebar-toc.hidden {
@@ -506,8 +749,9 @@ body {
 }
 
 .toc-item {
+  position: relative;
   display: block;
-  padding: 4px 6px;
+  padding: 5px 8px;
   border-radius: 4px;
   color: var(--ui-muted);
   text-decoration: none;
@@ -518,7 +762,7 @@ body {
 }
 
 .toc-item:hover {
-  background: var(--ui-surface-alt);
+  background: var(--ui-surface-hover);
   color: var(--ui-fg);
 }
 
@@ -528,18 +772,41 @@ body {
   font-weight: 600;
 }
 
-/* Sidepanel / Narrow Responsive Mode */
-body.sidepanel-mode .sidebar-toc {
-  display: none;
+.toc-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--office-blue);
 }
 
-body.sidepanel-mode .sidebar-left {
-  flex: 0 0 auto;
-  width: 280px;
-  max-width: 85vw;
+/* 4. Microsoft 365 Status Bar */
+.office-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+  padding: 0 14px;
+  background: var(--ui-chrome);
+  border-top: 1px solid var(--ui-border);
+  color: var(--ui-muted);
+  font-size: 11.5px;
+  flex-shrink: 0;
+  user-select: none;
 }
 
-@media (max-width: 900px) {
+.statusbar-left,
+.statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Responsive Narrow Layout */
+@media (max-width: 960px) {
   .sidebar-toc {
     display: none;
   }
@@ -552,15 +819,19 @@ body.sidepanel-mode .sidebar-left {
     width: 280px;
     max-width: 85vw;
     z-index: 20;
-    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.15);
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.18);
+  }
+  .titlebar-center {
+    display: none;
   }
 }
 
 @media print {
-  .topbar,
+  .office-titlebar,
+  .office-ribbon-tray,
+  .office-statusbar,
   .sidebar-left,
-  .sidebar-toc,
-  .status-banner {
+  .sidebar-toc {
     display: none !important;
   }
   .app-shell,
@@ -571,5 +842,8 @@ body.sidepanel-mode .sidebar-left {
     padding: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  .main-viewer .chromex-md-body {
+    box-shadow: none !important;
   }
 }
